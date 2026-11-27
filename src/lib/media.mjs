@@ -16,7 +16,7 @@ const KIT = [
   { t: 'Founder Bio & Headshot', d: 'Short and long bio of Cata Balzano, plus a headshot.', art: 'founder', file: 'cata-balzano-bio-and-headshot.zip' },
   { t: 'Fact Sheet', d: 'One page: who we are, what we do and how to reach us.', art: 'pdf', label: 'Fact Sheet', file: 'bentleys-playhouse-fact-sheet.pdf' },
   { t: 'Media Kit', d: 'Our full story in six pages.', art: 'pdf', label: 'Media Kit', file: 'bentleys-playhouse-media-kit.pdf' },
-  { t: 'Brand Colors & Fonts', d: 'Blue #5271FF, deep blue #2F45C8, orange #FF914D, gold #FFBD59 and violet #8C52FF. Fonts: Fredoka and Figtree.', art: 'colors' },
+  { t: 'Brand Colors & Fonts', d: 'Bright Blue #5271FF, Playhouse Blue #2F45C8, Golden Shadow #FFBD59, Paw Orange #FF914D, Cream Blue #F2F5FF and Ink #1F1D2B. Fonts: Fredoka, Figtree and Caveat.', art: 'colors' },
 ];
 
 const fmt = (iso) => { const d = new Date(iso + 'T12:00:00'); return [AP_MONTHS[d.getMonth()], String(d.getDate()), String(d.getFullYear())]; };
@@ -38,7 +38,7 @@ function kitArt(k) {
   if (k.art === 'logos') return `<div class="mk-art mk-art--logos"><span><img src="${asset('img/logo-badge.png')}" alt=""></span><span class="is-dark"><img src="${asset('img/logo-main-dark.png')}" alt=""></span></div>`;
   if (k.art === 'photos') return `<div class="mk-art mk-art--photos"><img src="${asset('img/bentley-colosseum.jpg')}" alt=""><img src="${asset('img/cata-romeo-bentley.jpg')}" alt=""><img src="${asset('img/kiara-sleeping.jpg')}" alt=""></div>`;
   if (k.art === 'founder') return `<div class="mk-art mk-art--founder"><img src="${asset('img/cata-and-pups.jpg')}" alt=""></div>`;
-  if (k.art === 'colors') return `<div class="mk-art mk-art--colors"><i style="background:#5271FF"></i><i style="background:#2F45C8"></i><i style="background:#FF914D"></i><i style="background:#FFBD59"></i><i style="background:#8C52FF"></i></div>`;
+  if (k.art === 'colors') return `<div class="mk-art mk-art--colors"><i style="background:#5271FF;flex:3"></i><i style="background:#2F45C8;flex:3"></i><i style="background:#FFBD59;flex:2"></i><i style="background:#FF914D;flex:1"></i><i style="background:#F2F5FF;flex:3"></i><i style="background:#1F1D2B;flex:1"></i></div>`;
   return `<div class="mk-art mk-art--pdf"><span class="mk-doc"><b>${k.label}</b><i></i><i></i><i></i><i class="s"></i><em>PDF</em></span></div>`;
 }
 
