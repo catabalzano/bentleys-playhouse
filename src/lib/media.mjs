@@ -173,7 +173,7 @@ export function mediaPage() {
       <h2 id="contact-h" class="section-h">Working on a Story?</h2>
       <p>We’d love to help. Email us with “Media inquiry” in the subject line, your outlet, your deadline and what you need: an interview, photos or background. We usually reply within 24 to 48 hours.</p>
       <div class="btn-row"><a class="btn btn--primary" href="${esc(mail)}">${icon('mail', { size: 20 })}<span>Email Us</span></a></div>
-      <p class="mk-urgent">${icon('alert', { size: 20 })} <span><strong>This inbox isn’t for emergencies.</strong> If a dog is hurt or in danger in Miami-Dade, call 311 or 305-468-5900.</span></p>
+      <p class="mk-urgent">${icon('alert', { size: 20 })} <span><strong>This inbox isn’t for emergencies.</strong> If a dog is hurt or in danger in Miami-Dade, call 311 or 305-468-5900. <a href="${href('get-help/emergency/')}">See what to do if a dog is hurt or in danger</a>.</span></p>
     </div>
   </section>
 </div>

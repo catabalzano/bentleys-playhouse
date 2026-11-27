@@ -2065,6 +2065,7 @@ html.search-open { overflow: hidden; }
 .mk-contact__t p { font-size: 1.1rem; max-width: 56ch; }
 .mk-urgent { display: flex; gap: .6rem; align-items: flex-start; margin-top: 1.5rem; padding: .9rem 1.1rem; border-radius: var(--r-sm); background: #FFEADC; color: var(--ink); font-size: 1rem !important; }
 .mk-urgent svg { flex: none; margin-top: .15rem; color: var(--blue-deep); }
+.mk-urgent a { color: var(--blue-deep); font-weight: 700; }
 @media (max-width: 900px) {
   .mk-head__grid, .mk-latest, .mk-contact { grid-template-columns: 1fr; }
   .mk-stack { display: none; }
