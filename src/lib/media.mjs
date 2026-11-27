@@ -92,7 +92,7 @@ export function mediaPage() {
         <a class="btn btn--ghost" href="#press-kit">${icon('download', { size: 20 })}<span>Download Press Kit</span></a>
       </div>
     </div>
-    <figure class="arch-cover mk-cover"><img src="https://images.unsplash.com/photo-1551992536-ee9a450c44d2?fm=jpg&q=78&w=1400&fit=max" alt="A photographer lying in the grass, taking a picture of a brown puppy" width="1400" height="933" fetchpriority="high"><figcaption>Photo: <a href="https://unsplash.com/photos/oOE0VVLwWYo" target="_blank" rel="noopener">pooya ramezani / Unsplash</a></figcaption></figure>
+    <figure class="arch-cover mk-cover"><img src="https://images.unsplash.com/photo-1753685728459-d443fca74862?fm=jpg&q=78&w=1400&fit=max" alt="A smiling woman lying on a bed, photographing her Shiba Inu with a camera" width="1400" height="788" fetchpriority="high"><figcaption>Photo: <a href="https://unsplash.com/photos/rxZzFfhauM8" target="_blank" rel="noopener">Vitaly Gariev / Unsplash</a></figcaption></figure>
 </div>
   </div>
 </div></section>

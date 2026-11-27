@@ -1949,7 +1949,7 @@ html.search-open { overflow: hidden; }
 /* ---------- Media & Communications (/media/) ---------- */
 .mk-head { background: radial-gradient(60% 90% at 100% 0%, #DDE4FF 0%, transparent 65%), var(--paper); }
 .mk-cover { justify-self: end; width: 100%; max-width: 540px; }
-.mk-cover img { aspect-ratio: 3 / 2; object-position: 50% 60%; border-radius: 280px 280px var(--r-lg) var(--r-lg) / 200px 200px var(--r-lg) var(--r-lg); }
+.mk-cover img { aspect-ratio: 3 / 2; object-position: 55% 70%; border-radius: 280px 280px var(--r-lg) var(--r-lg) / 200px 200px var(--r-lg) var(--r-lg); }
 .mk-cover figcaption { right: auto; left: 10px; }
 @media (max-width: 900px) { .mk-cover { display: block; order: -1; justify-self: center; } .mk-cover img { aspect-ratio: 3 / 2; border-radius: 200px 200px var(--r-md) var(--r-md) / 140px 140px var(--r-md) var(--r-md); } }
 .mk-head__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; }
