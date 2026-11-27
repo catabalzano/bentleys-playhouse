@@ -92,11 +92,8 @@ export function mediaPage() {
         <a class="btn btn--ghost" href="#press-kit">${icon('download', { size: 20 })}<span>Download Press Kit</span></a>
       </div>
     </div>
-    <div class="mk-stack" aria-hidden="true">
-      <span class="mk-sheet mk-sheet--3"></span><span class="mk-sheet mk-sheet--2"></span>
-      <span class="mk-sheet mk-sheet--1"><b>Press Release</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i><em>###</em></span>
-      <span class="mk-stamp">For Immediate Release</span>
-    </div>
+    <figure class="arch-cover mk-cover"><img src="https://images.unsplash.com/photo-1551992536-ee9a450c44d2?fm=jpg&q=78&w=1400&fit=max" alt="A photographer lying in the grass, taking a picture of a brown puppy" width="1400" height="933" fetchpriority="high"><figcaption>Photo: <a href="https://unsplash.com/photos/oOE0VVLwWYo" target="_blank" rel="noopener">pooya ramezani / Unsplash</a></figcaption></figure>
+</div>
   </div>
 </div></section>
 
