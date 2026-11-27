@@ -734,6 +734,24 @@ export function donate() {
 </div>`;
 }
 
+// ============ MEDIA & COMMUNICATIONS (starter page; full design to come) ============
+export function media() {
+  const s = ctx.site;
+  return `
+<section class="page-head"><div class="wrap">
+  ${breadcrumb([['Home', ''], ['Media & Communications', '']])}
+  <h1 class="page-h">Media &amp; Communications</h1>
+  <p class="page-lede">Press releases, announcements and resources for journalists covering Bentley's Playhouse.</p>
+</div></section>
+<div class="wrap">
+  <section aria-labelledby="media-h" class="reach">
+    <h2 id="media-h" class="section-h section-h--sm">Media Inquiries</h2>
+    <p>Working on a story? Email us at <a href="mailto:${esc(s.contact.email)}?subject=Media%20inquiry">${esc(s.contact.email)}</a> with “Media inquiry” in the subject line.</p>
+    <p>Our first press releases are on the way.</p>
+  </section>
+</div>`;
+}
+
 // ============ CONTACT & FAQ ============
 export function contact(data) {
   const s = ctx.site;
