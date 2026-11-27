@@ -10,3 +10,14 @@
     rows.forEach((r) => { r.hidden = !!b.dataset.type && r.dataset.type !== b.dataset.type; });
   });
 })();
+// Press release page: "Copy Link" button.
+(() => {
+  document.querySelectorAll('[data-copy-link]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const url = b.getAttribute('data-copy-link') || location.href, label = b.querySelector('span');
+      const done = () => { if (label) { const t = label.textContent; label.textContent = 'Link copied!'; setTimeout(() => { label.textContent = t; }, 1800); } };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('Copy this link:', url));
+      else prompt('Copy this link:', url);
+    });
+  });
+})();

@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { ctx, esc, href, asset, tag, breadcrumb, readCollection, readJSON, ROOT, AP_MONTHS } from './core.mjs';
 import { icon } from './icons.mjs';
+import { releaseHtml } from './press-render.mjs';
 
 const TYPES = { Launch: 'blue', Announcement: 'orange', Partnership: 'violet', Statement: 'gold' };
 const PLURAL = { Launch: 'Launches', Announcement: 'Announcements', Partnership: 'Partnerships', Statement: 'Statements' };
@@ -58,7 +59,7 @@ const relHref = (r) => href(`media/${r.slug}/`);
 function latestCard(r) {
   const [m, d, y] = fmt(r.date);
   return `<article class="mk-latest${r.photo ? '' : ' mk-latest--nophoto'}">
-      ${r.photo ? `<a class="mk-latest__img" href="${relHref(r)}" tabindex="-1" aria-hidden="true"><img src="${asset('img/' + r.photo)}" alt=""></a>` : ''}
+      ${r.photo ? `<a class="mk-latest__img" href="${relHref(r)}" tabindex="-1" aria-hidden="true"><img src="${/^https?:/.test(r.photo) ? r.photo : href(String(r.photo).replace(/^\/+/, ''))}" alt=""></a>` : ''}
       <div class="mk-latest__body">
         <p class="mk-meta">${tag(r.type, TYPES[r.type])} <time datetime="${esc(r.date)}">${m} ${d}, ${y}</time></p>
         <h3 class="mk-latest__h"><a href="${relHref(r)}">${esc(r.title)}</a></h3>
@@ -67,6 +68,22 @@ function latestCard(r) {
       </div>
       <span class="mk-stamp mk-stamp--card" aria-hidden="true">New</span>
     </article>`;
+}
+
+// ---------- one press release page (/media/<slug>/) ----------
+export const ABOUT = "Bentley’s Playhouse is a grassroots, volunteer-run dog rescue and advocacy organization founded by Cata Balzano in Miami in August 2022. Rescue. Rehab. Rehome. Repeat. Learn more at bentleysplayhouse.org.";
+export const CONTACT = () => ({ name: 'Cata Balzano', role: 'Founder, Bentley’s Playhouse', email: ctx.site.contact.email });
+const fileSize = (p) => { try { const b = fs.statSync(path.join(ROOT, 'src', String(p).replace(/^\/+/, ''))).size; return b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e3) + ' KB'; } catch { return ''; } };
+export function releasePage(r, all) {
+  const files = [r.photo, ...(r.gallery || []).map((g) => g && g.image), ...(r.links || []).map((l) => l && l.file)].filter(Boolean);
+  const sizes = Object.fromEntries(files.map((f) => [f, fileSize(f)]));
+  const img = (p) => (/^https?:/.test(p) ? p : href(String(p).replace(/^\/+/, '')));
+  return releaseHtml(r, r.body, {
+    img, href, sizes, about: ABOUT, contact: CONTACT(),
+    pdfUrl: href(`media/${r.slug}/${r.slug}.pdf`), zipUrl: href(`media/${r.slug}/${r.slug}-photos.zip`),
+    pageUrl: ctx.site.siteUrl.replace(/\/$/, '') + `/media/${r.slug}/`,
+    more: all.filter((x) => x.slug !== r.slug),
+  });
 }
 
 export function mediaPage() {
@@ -132,12 +149,6 @@ export function mediaPage() {
 
   <section class="mk-sec" aria-labelledby="facts-h">
     <h2 id="facts-h" class="section-h">Bentley’s Playhouse at a Glance</h2>
-    <div class="mk-tags">
-      <svg class="mk-tags__line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q500 40 1000 4" stroke="#E9A94B" stroke-width="4" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 4 Q500 40 1000 4" stroke="#FFBD59" stroke-width="2.4" fill="none" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg>
-      <ul class="mk-tags__list" role="list">
-        ${FACTS.map((f) => `<li class="mk-tag"><div class="mk-tag__in"><span class="mk-tag__str" aria-hidden="true"></span><div class="mk-tag__sh"><div class="mk-tag__card"><span class="mk-tag__k">${f.k}</span><strong class="mk-tag__v">${f.v}</strong><span class="mk-tag__d">${f.d}</span></div></div><span class="mk-tag__grom" aria-hidden="true"></span></div></li>`).join('')}
-      </ul>
-    </div>
     <div class="mk-card">
       ${FACTS.map((f) => `<div class="mk-card__row">${flat(f.fi)}<div><span class="mk-card__k">${f.k}</span><strong class="mk-card__v">${f.v}</strong><span class="mk-card__d">${f.d}</span></div></div>`).join('')}
     </div>

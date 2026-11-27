@@ -10,7 +10,8 @@ globalThis.BP_FFMPEG = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).st
 import { ctx, ROOT, readJSON, readCollection, md, strip, href, apHtml, apTitle } from './lib/core.mjs';
 import { page } from './lib/layout.mjs';
 import * as P from './lib/pages.mjs';
-import { mediaPage } from './lib/media.mjs';
+import { mediaPage, pressReleases, releasePage } from './lib/media.mjs';
+import { releasePdf, releaseZip } from './lib/press-files.mjs';
 import * as APPS from './lib/applications.mjs';
 import { tipPage } from './lib/tip.mjs';
 import { pupsCityPage, prepEpisodes } from './lib/pups-city.mjs';
@@ -170,6 +171,8 @@ emit('get-involved/', { title: 'Get Involved', seoTitle: 'Ways to Help Dogs in M
 emit('donate/', { title: 'Donate', description: 'Support Bentley\'s Playhouse, a volunteer-run dog rescue in Miami: food, spay/neuter, vet care and supplies for dogs in our care.', noindex: !ctx.site.donate.verified, body: () => P.donate() });
 emit('contact/', { title: 'Contact & FAQ', description: 'How to reach Bentley\'s Playhouse, what we can help with, and who to call when an animal needs urgent help.', body: () => P.contact(data) });
 emit('media/', { title: 'Press & Media', description: "Press releases, announcements and media resources from Bentley's Playhouse, a Miami dog rescue: logos, photos, fact sheet and media contact.", body: () => mediaPage(), scripts: ['js/media.js'] });
+const releases = pressReleases();
+for (const r of releases) emit(`media/${r.slug}/`, { title: r.title, shareTitle: r.title, shareKicker: 'Press release', shareCategory: 'default', sharePhoto: r.photo && !/^https?:/.test(r.photo) ? r.photo.replace(/^\/+/, '') : undefined, ogType: 'article', modified: r.date, description: r.summary || r.subtitle || r.title, bodyClass: 'is-release', body: () => releasePage(r, releases), scripts: ['js/media.js'] });
 emit('privacy/', { title: 'Privacy Policy', description: 'How Bentley\'s Playhouse handles the information you share: forms, pup submissions, donations, analytics and your choices.', body: () => P.privacy() });
 emit('terms/', { title: 'Terms of Use', description: 'The ground rules for using the Bentley\'s Playhouse website: guidance, listings, submissions and donations.', body: () => P.terms() });
 emit('cookies/', { title: 'Cookie Policy', description: 'Which cookies and browser storage the Bentley\'s Playhouse website uses, and how to change your choice.', body: () => P.cookies() });
@@ -280,6 +283,13 @@ if (!finances.isExample) {
 }
 if (ctx.mode === 'live') for (const d of ['receipts', 'statements']) for (const f of fs.readdirSync(path.join(OUT, 'assets/finances', d))) if (f.startsWith('example-')) fs.rmSync(path.join(OUT, 'assets/finances', d, f));
 fs.cpSync(path.join(ROOT, 'src/static'), OUT, { recursive: true });
+// press releases: a branded PDF and a photo ZIP for each one, and the shared renderer for the admin's Preview button
+fs.copyFileSync(path.join(ROOT, 'src/lib/press-render.mjs'), path.join(OUT, 'admin/press-render.mjs'));
+for (const r of releases) {
+  const dir = path.join(OUT, 'media', r.slug); fs.mkdirSync(dir, { recursive: true });
+  try { await releasePdf(ROOT, r, { site: ctx.site, url: `${ctx.site.siteUrl.replace(/\/$/, '')}/media/${r.slug}/`, outFile: path.join(dir, `${r.slug}.pdf`) }); } catch (e) { console.log('Press PDF failed for', r.slug, e.message); }
+  try { releaseZip(ROOT, r, path.join(dir, `${r.slug}-photos.zip`)); } catch (e) { console.log('Press ZIP failed for', r.slug, e.message); }
+}
 // the admin reads its service URL (and the money categories) from here
 {
   const fin = readJSON('finances/settings.json');
