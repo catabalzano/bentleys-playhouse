@@ -113,6 +113,18 @@ function emit(route, opts) {
   opts = { ...opts, ...(opts.title ? { title: apTitle(opts.title) } : {}), ...(opts.shareTitle ? { shareTitle: apTitle(opts.shareTitle) } : {}), ...(opts.seoTitle ? { seoTitle: apTitle(opts.seoTitle) } : {}) };
   ctx.crumbs = null;
   // every page gets its own 1200×630 share image (title + topic art, or the dog's photo)
+  // hand-picked share photos (Cata, Nov. 27, 2026): src/share-photos/*.jpg are pre-cropped to 1200×630 so the face sits right of the title
+  const SHARE = {
+    'pawsome-pooches/': 'pawsome-pooches', 'pawsome-pooches/submit/': 'submit-a-pup', 'rescues-you-can-help/': 'rescues', 'get-help/': 'get-help',
+    'applications/adoption/': 'adoption-application', 'applications/foster/': 'foster-application', 'submit-a-tip/': 'submit-a-tip', 'adopt-foster/': 'adopt-foster',
+    'resources/': 'resources', 'resources/black-and-white-pets-october-rituals/': 'black-white-pets', 'resources/flyer-builder/': 'flyer-builder', 'resources/vet-clinics/': 'vet-clinics',
+    'events/': 'events', 'transparency/': 'transparency', 'get-involved/': 'get-involved', 'contact/': 'contact', 'media/': 'media', 'privacy/': 'privacy', 'terms/': 'terms', 'cookies/': 'cookies',
+    // older photo cards re-cropped so the title doesn't cover the dog
+    'get-help/dog-kept-outside/': 'kept-outside', 'resources/approaching-a-scared-dog/': 'scared-dog', 'resources/finding-a-humane-trainer/': 'humane-trainer', 'resources/what-fostering-involves/': 'what-fostering-involves', 'resources/poison-and-emergency-contacts/': 'poison-contacts',
+  };
+  const shareKey = route.replace(/^es\//, '');
+  if (SHARE[shareKey] && fs.existsSync(path.join(ROOT, 'src/share-photos', SHARE[shareKey] + '.jpg'))) opts = { ...opts, sharePhoto: 'share-photos/' + SHARE[shareKey] + '.jpg', shareLayout: undefined };
+  if (shareKey === 'our-story/') opts = { ...opts, sharePhoto: 'assets/img/cata-romeo-bentley.jpg', shareLayout: 'split', shareFocus: '50% 28%' };
   if (!opts.noindex && !opts.ogImage) {
     const name = route.replace(/\/$/, '').replace(/\//g, '--') || 'home';
     opts = { ...opts, ogImage: `og/${name}.png` };
@@ -129,7 +141,7 @@ function emit(route, opts) {
   count++;
 }
 
-emit('', { home: true, bodyClass: 'home', title: 'Home', shareTitle: 'We Support Miami\'s Pups, and the Heroes Who Rescue Them', shareKicker: 'Miami dog rescue',
+emit('', { home: true, bodyClass: 'home', title: 'Home', shareTitle: 'We Support Miami\'s Pups, and the Heroes Who Rescue Them', shareKicker: 'Miami dog rescue', shareLayout: 'brand',
   description: "Bentley's Playhouse is a Miami dog rescue. We rescue, rehab and rehome dogs in Miami-Dade, and help you adopt, foster, or help a dog you've found or lost.", body: () => P.home(data), scripts: ['js/pawsome.js', 'js/story.js', 'js/interest.js'] });
 emit('pawsome-pooches/', { seoTitle: 'Adoptable Rescue Dogs in Miami: Pawsome Pooches', shareTitle: 'Pawsome Pooches: dogs in our community who need a home', shareKicker: 'Updated weekly', shareCategory: 'adopt-foster', sharePhoto: (() => { const d = pooches.find((x) => x.status !== 'adopted' && x.photos[0]); return d && (d.sharePhoto || d.photos[0]); })(), title: 'Pawsome Pooches', description: 'Adoptable dogs in our community, updated weekly: Miami-Dade Animal Services (Doral and Medley), the Broward shelter, local rescues and families rehoming safely.', bodyClass: 'is-pawsome', body: () => P3.pawsomePage(pooches), scripts: ['js/pawsome.js', 'js/story.js', 'js/interest.js'] });
 for (const d of pooches) emit(`pawsome-pooches/${d.slug}/`, { title: `${d.name} · Pawsome Pooches`, shareTitle: d.status === 'adopted' ? `${d.name} found a home!` : `Meet ${d.name}`, shareKicker: d.status === 'adopted' ? 'Pawsome Pooches · Happy tail' : 'Pawsome Pooches · Adopt me', shareCategory: 'adopt-foster', sharePhoto: d.sharePhoto || d.photos[0], description: d.tagline || `Meet ${d.name}, looking for a home.`, bodyClass: 'is-pawsome', body: () => P3.pawsomeDogPage(d), scripts: ['js/pawsome.js', 'js/story.js', 'js/interest.js'] });

@@ -85,12 +85,30 @@ function splitSVG({ title, kicker, photo, photoSize, focus }) {
   <g fill="#fff" opacity=".08">${[[60, 90, 2.4, -20], [400, 140, 2, 15], [90, 470, 2.1, 10]].map(([x, y, s, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${PAW}</g>`).join('')}</g>
   ${kicker ? `<rect x="56" y="${y0 - size - 62}" rx="22" ry="22" width="${Math.min(430, 40 + kicker.length * 15.5)}" height="44" fill="#FFBD59"/><text x="78" y="${y0 - size - 32}" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="2" fill="#1F1D2B">${escX(kicker.toUpperCase())}</text>` : ''}
   <text font-family="Fredoka" font-weight="700" font-size="${size}" fill="#fff">${lines.map((l, i) => `<tspan x="56" y="${y0 + i * lh}">${escX(l)}</tspan>`).join('')}</text>
-  <g transform="translate(56 556)"><rect width="330" height="46" rx="23" fill="#fff"/><g transform="translate(14 9) scale(1.15)" fill="#FF914D">${PAW}</g><text x="52" y="31" font-family="Figtree" font-weight="800" font-size="21" fill="#2F45C8">bentleysplayhouse.org</text></g>
+</svg>`;
+}
+
+/** Home page: signature blue, logo badge on the left, headline on the right (Cata, Nov. 27, 2026). No URL pill: the share card already shows the domain. */
+const logoB64 = () => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'src/assets/img/logo-badge.png')).toString('base64');
+function brandSVG({ title, kicker }) {
+  let size = 68; let lines = wrap(title, size, 600);
+  while (lines.length > 4 && size > 48) { size -= 4; lines = wrap(title, size, 600); }
+  const lh = Math.round(size * 1.1), textH = lines.length * lh, kh = kicker ? 66 : 0;
+  const top = 315 - (textH + kh) / 2, y0 = top + kh + size * 0.82;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="22" cy="22" r="4" fill="#4A68F2"/></pattern></defs>
+  <rect width="1200" height="630" fill="#5271FF"/><rect width="1200" height="630" fill="url(#dots)"/>
+  <circle cx="268" cy="327" r="196" fill="#FFBD59"/>
+  <circle cx="252" cy="311" r="196" fill="#F2F5FF"/>
+  <image href="${logoB64()}" x="68" y="128" width="368" height="366" preserveAspectRatio="xMidYMid meet"/>
+  ${kicker ? `<rect x="520" y="${top}" rx="22" ry="22" width="${Math.min(560, 40 + kicker.length * 15.5)}" height="44" fill="#FFBD59"/><text x="542" y="${top + 30}" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="2" fill="#1F1D2B">${escX(kicker.toUpperCase())}</text>` : ''}
+  <text font-family="Fredoka" font-weight="700" font-size="${size}" fill="#fff">${lines.map((l, i) => `<tspan x="520" y="${y0 + i * lh}">${escX(l)}</tspan>`).join('')}</text>
 </svg>`;
 }
 
 /** 1200×630 share image SVG with title. `photo` (data URI) makes a photo card instead of the illustration. */
 export function shareSVG({ title, kicker, category = 'default', icon, photo, layout, photoSize, focus }) {
+  if (layout === 'brand') return brandSVG({ title, kicker });
   if (layout === 'split' && photo && photoSize) return splitSVG({ title, kicker, photo, photoSize, focus });
   let size = 76; let lines = wrap(title, size, 600);
   while (lines.length > 4 && size > 50) { size -= 6; lines = wrap(title, size, 600); }
@@ -106,7 +124,6 @@ export function shareSVG({ title, kicker, category = 'default', icon, photo, lay
   ${art}
   ${kicker ? `<rect x="64" y="${y0 - size - 62}" rx="22" ry="22" width="${Math.min(560, 40 + kicker.length * 15.5)}" height="44" fill="#FFBD59"/><text x="86" y="${y0 - size - 32}" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="2" fill="#1F1D2B">${escX(kicker.toUpperCase())}</text>` : ''}
   <text font-family="Fredoka" font-weight="700" font-size="${size}" fill="#fff">${lines.map((l, i) => `<tspan x="64" y="${y0 + i * lh}">${escX(l)}</tspan>`).join('')}</text>
-  <g transform="translate(64 556)"><rect width="330" height="46" rx="23" fill="#fff" opacity=".95"/><g transform="translate(14 9) scale(1.15)" fill="#FF914D">${PAW}</g><text x="52" y="31" font-family="Figtree" font-weight="800" font-size="21" fill="#2F45C8">bentleysplayhouse.org</text></g>
 </svg>`;
 }
 

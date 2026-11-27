@@ -661,7 +661,7 @@
           var p = src();
           if (!p) { box.innerHTML = '<p class="hint">Add a photo first.</p>'; return; }
           var title = 'Pledge for ' + (get(data, F.titleFrom) || '…') + '!';
-          box.innerHTML = '<div class="sc"><div class="sc__card"><div class="sc__panel"><span class="sc__kick">' + esc(F.shareKicker.toUpperCase()) + '</span><b class="sc__title">' + esc(title) + '</b><span class="sc__url">🐾 bentleysplayhouse.org</span></div>' +
+          box.innerHTML = '<div class="sc"><div class="sc__card"><div class="sc__panel"><span class="sc__kick">' + esc(F.shareKicker.toUpperCase()) + '</span><b class="sc__title">' + esc(title) + '</b></div>' +
             '<div class="sc__photo" data-drag title="Drag to move the photo"><img alt="" draggable="false" src="' + esc(imgSrc(p)) + '"></div></div>' +
             '<div class="sc__ctl"><label>Zoom <input type="range" min="1" max="3" step="0.05" data-zoom></label><button type="button" class="btn btn--ghost btn--sm" data-reset>Center it again</button></div></div>';
           var ph = $('[data-drag]', box), img = $('img', ph), v = val(), nat = null;
