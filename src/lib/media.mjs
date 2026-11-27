@@ -133,16 +133,6 @@ export function mediaPage() {
     </div>
   </section>` : ''}
 
-  <section class="mk-sec" id="press-kit" aria-labelledby="kit-h">
-    <div class="section-head">
-      <h2 id="kit-h" class="section-h">Press Kit</h2>
-      ${all ? `<a class="btn btn--ghost btn--small" href="${all}" download>${icon('download', { size: 18 })}<span>Download Everything (ZIP, ${size('bentleys-playhouse-press-kit.zip')})</span></a>` : ''}
-    </div>
-    <div class="mk-kit">
-      ${tiles.map((k) => `<div class="mk-tile">${kitArt(k)}<h3>${k.t}</h3><p>${k.d}</p>${k.file ? `<a class="mk-dl" href="${kitFile(k.file)}" download>${icon('download', { size: 18 })} <span class="mk-dl__t">Download</span> <span class="mk-dl__s">${k.file.endsWith('.pdf') ? 'PDF' : 'ZIP'}, ${size(k.file)}</span><span class="visually-hidden"> ${k.t}</span></a>` : ''}</div>`).join('')}
-    </div>
-  </section>
-
   <section class="mk-sec" aria-labelledby="facts-h">
     <h2 id="facts-h" class="section-h">Bentley’s Playhouse at a Glance</h2>
     <div class="mk-tags">
@@ -158,22 +148,37 @@ export function mediaPage() {
 
   <section class="mk-sec mk-contact" aria-labelledby="contact-h">
     <div class="mk-pass">
-      <span class="mk-pass__clip" aria-hidden="true"></span>
-      <div class="mk-pass__top"><span>Press</span><img src="${asset('img/logo-main-dark.png')}" alt=""></div>
-      <div class="mk-pass__body">
-        <img class="mk-pass__ph" src="${asset('img/cata-and-pups.jpg')}" alt="Cata Balzano">
-        <p class="mk-pass__k">Media Contact</p>
-        <p class="mk-pass__n">Cata Balzano</p>
-        <p class="mk-pass__r">Founder, Bentley’s Playhouse</p>
-        <a class="mk-pass__e" href="${esc(mail)}">${icon('mail', { size: 18 })} ${esc(s.contact.email)}</a>
+      <div class="mk-pass__card">
+        <span class="mk-pass__slot" aria-hidden="true"></span>
+        <div class="mk-pass__hd"><img src="${asset('img/logo-main-dark.png')}" alt=""><span class="mk-pass__press">Press</span><small>Media<br>Credential</small></div>
+        <div class="mk-pass__bd">
+          <img class="mk-pass__ph" src="${asset('img/cata-and-pups.jpg')}" alt="Cata Balzano">
+          <div>
+            <span class="mk-pass__k">Media Contact</span>
+            <span class="mk-pass__n">Cata Balzano</span>
+            <span class="mk-pass__r">Founder, Bentley’s Playhouse</span>
+            <a class="mk-pass__e" href="${esc(mail)}">${icon('mail', { size: 16 })} ${esc(s.contact.email)}</a>
+            <span class="mk-pass__bc" aria-hidden="true"></span>
+          </div>
+          <span class="mk-pass__seal" aria-hidden="true">${icon('paw', { size: 22 })}</span>
+        </div>
+        <div class="mk-pass__strip">All Access · Media</div>
       </div>
-      <div class="mk-pass__bar" aria-hidden="true"></div>
     </div>
     <div class="mk-contact__t">
       <h2 id="contact-h" class="section-h">Working on a Story?</h2>
       <p>We’d love to help. Email us with “Media inquiry” in the subject line, your outlet, your deadline and what you need: an interview, photos or background. We usually reply within 24 to 48 hours.</p>
       <div class="btn-row"><a class="btn btn--primary" href="${esc(mail)}">${icon('mail', { size: 20 })}<span>Email Us</span></a></div>
       <p class="mk-urgent">${icon('alert', { size: 20 })} <span><strong>This inbox isn’t for emergencies.</strong> If a dog is hurt or in danger in Miami-Dade, call 311 or 305-468-5900. <a href="${href('get-help/emergency/')}">See what to do if a dog is hurt or in danger</a>.</span></p>
+    </div>
+  </section>
+  <section class="mk-sec" id="press-kit" aria-labelledby="kit-h">
+    <div class="section-head">
+      <h2 id="kit-h" class="section-h">Press Kit</h2>
+      ${all ? `<a class="btn btn--ghost btn--small" href="${all}" download>${icon('download', { size: 18 })}<span>Download Everything (ZIP, ${size('bentleys-playhouse-press-kit.zip')})</span></a>` : ''}
+    </div>
+    <div class="mk-kit">
+      ${tiles.map((k) => `<div class="mk-tile">${kitArt(k)}<h3>${k.t}</h3><p>${k.d}</p>${k.file ? `<a class="mk-dl" href="${kitFile(k.file)}" download>${icon('download', { size: 18 })} <span class="mk-dl__t">Download</span> <span class="mk-dl__s">${k.file.endsWith('.pdf') ? 'PDF' : 'ZIP'}, ${size(k.file)}</span><span class="visually-hidden"> ${k.t}</span></a>` : ''}</div>`).join('')}
     </div>
   </section>
 </div>

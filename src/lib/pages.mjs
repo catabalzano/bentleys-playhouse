@@ -304,7 +304,7 @@ export function guide(g, data) {
       <h2 id="steps-h" class="steps__h">${ctx.t('quickSteps')}</h2>
       <ol class="steps__list">${g.steps.map((s) => `<li class="step"><h3 class="step__t">${mdInline(s.title)}</h3><div class="step__b">${md(s.body)}</div></li>`).join('')}</ol>
     </section>
-    ${g.local ? `<aside class="note note--local local-box"><span class="tag tag--local">${icon('map', { size: 16 })} ${esc(g.local.label || 'In Miami-Dade')}</span>${md(g.local.body)}</aside>` : ''}
+    ${g.local ? `<aside class="note note--local local-box"><span class="tag tag--local">${esc(g.local.label || 'In Miami-Dade')}</span>${md(g.local.body)}</aside>` : ''}
     <section class="details-block" aria-labelledby="more-h">
       <h2 id="more-h" class="details-block__h">${ctx.t('moreDetail')}</h2>
       ${secs.map((s) => `<details class="acc" id="${s.id}"><summary><span>${esc(s.title)}</span>${icon('arrow', { size: 20, cls: 'acc__chev' })}</summary><div class="acc__body prose">${md(s.body)}</div></details>`).join('')}

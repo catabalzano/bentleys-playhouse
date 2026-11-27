@@ -163,7 +163,7 @@ renderer.link = function ({ href: h, title, tokens }) {
 renderer.blockquote = function ({ tokens }) {
   const inner = this.parser.parse(tokens);
   const local = /^<p><strong>(In Miami-Dade|Miami-Dade|In Broward|South Florida|Florida)/.test(inner.trim());
-  return `<aside class="note${local ? ' note--local' : ''}">${local ? `<span class="tag tag--local">${icon('map', { size: 16 })} Local</span>` : ''}${inner}</aside>\n`;
+  return `<aside class="note${local ? ' note--local' : ''}">${local ? `<span class="tag tag--local">Local</span>` : ''}${inner}</aside>\n`;
 };
 marked.use({ renderer, gfm: true });
 /** {{preview: …}} in content renders as a preview note, and disappears in live builds. */
