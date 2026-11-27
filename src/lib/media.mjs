@@ -1,4 +1,4 @@
-// Media & Communications landing page (/media/). Releases: content/press/*.md. Coverage: content/press-coverage.json. Downloads: src/static/press-kit/.
+// Press & Media landing page (/media/). Releases: content/press/*.md. Coverage: content/press-coverage.json. Downloads: src/static/press-kit/.
 import fs from 'fs';
 import path from 'path';
 import { ctx, esc, href, asset, tag, breadcrumb, readCollection, readJSON, ROOT, AP_MONTHS } from './core.mjs';
@@ -81,11 +81,11 @@ export function mediaPage() {
   return `
 <div class="bp-media">
 <section class="page-head mk-head"><div class="wrap">
-  ${breadcrumb([['Home', ''], ['Media & Communications', '']])}
+  ${breadcrumb([['Home', ''], ['Press & Media', '']])}
   <div class="mk-head__grid">
     <div>
       <p>${tag('Press Room', 'blue')}</p>
-      <h1 class="page-h">Media &amp; Communications</h1>
+      <h1 class="page-h">Press &amp; Media</h1>
       <p class="page-lede">Press releases, announcements and resources for journalists covering Bentley’s Playhouse.</p>
       <div class="btn-row">
         <a class="btn btn--primary" href="${esc(mail)}">${icon('mail', { size: 20 })}<span>Media Inquiries</span></a>
