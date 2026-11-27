@@ -27,11 +27,21 @@ export function pressReleases() {
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
+const FLAT = {
+  calendar: '<rect x="14" y="20" width="72" height="66" rx="12" fill="#5271FF"/><rect x="14" y="20" width="72" height="22" rx="11" fill="#FFBD59"/><rect x="14" y="31" width="72" height="11" fill="#FFBD59"/><rect x="29" y="11" width="9" height="20" rx="4.5" fill="#5271FF"/><rect x="62" y="11" width="9" height="20" rx="4.5" fill="#5271FF"/><g fill="#fff"><circle cx="33" cy="56" r="4.5"/><circle cx="50" cy="56" r="4.5"/><circle cx="67" cy="56" r="4.5"/><circle cx="33" cy="72" r="4.5"/><circle cx="50" cy="72" r="4.5"/></g><circle cx="67" cy="72" r="6" fill="#FFBD59"/>',
+  pin: '<ellipse cx="50" cy="90" rx="20" ry="5" fill="#FFBD59"/><path d="M50 88C50 88 20 60 20 39a30 30 0 0 1 60 0c0 21-30 49-30 49z" fill="#FF914D"/><circle cx="50" cy="39" r="13" fill="#FFBD59"/><path d="M31 33a20 20 0 0 1 10-12" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+  hand: '<path transform="translate(146 10) scale(0.68)" d="M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z" fill="#FFBD59"/><path d="M216 121q14 -42 56 -49" stroke="#fff" stroke-width="21" stroke-linecap="round" fill="none"/><path d="M40 64c22.1 0 40 17.9 40 40l0 160.2c0 17 6.7 33.3 18.7 45.3l51.1 51.1c8.3 8.3 21.3 9.6 31 3.1 12.9-8.6 14.7-26.9 3.7-37.8-7.3-7.3-23.1-23.1-47.2-47.2-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c24.1 24.1 39.9 39.9 47.2 47.2l0 0 25.3 25.3c21 21 32.8 49.5 32.8 79.2l0 78.9c0 26.5-21.5 48-48 48l-66.7 0c-17 0-33.3-6.7-45.3-18.7L28.1 393.4C10.1 375.4 0 351 0 325.5L0 104C0 81.9 17.9 64 40 64zm560 0c22.1 0 40 17.9 40 40l0 221.5c0 25.5-10.1 49.9-28.1 67.9L512 493.3c-12 12-28.3 18.7-45.3 18.7L400 512c-26.5 0-48-21.5-48-48l0-78.9c0-29.7 11.8-58.2 32.8-79.2l25.3-25.3 0 0c7.3-7.3 23.1-23.1 47.2-47.2 12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3c-24.1 24.1-39.9 39.9-47.2 47.2-11 11-9.2 29.2 3.7 37.8 9.7 6.5 22.7 5.2 31-3.1l51.1-51.1c12-12 18.7-28.3 18.7-45.3L560 104c0-22.1 17.9-40 40-40z" fill="#2F45C8"/>',
+  bone: '<circle cx="50" cy="17" r="9" fill="none" stroke="#FFBD59" stroke-width="5"/><rect x="46.5" y="24" width="7" height="24" rx="3.5" fill="#FFBD59"/><g fill="#2F45C8"><circle cx="24" cy="48" r="13"/><circle cx="24" cy="70" r="13"/><circle cx="76" cy="48" r="13"/><circle cx="76" cy="70" r="13"/><rect x="22" y="44" width="56" height="30" rx="8"/></g><rect x="33" y="51" width="34" height="16" rx="8" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="0.1 6" stroke-linecap="round"/>',
+};
+// The hands in FLAT.hand are from Font Awesome Free (hands-holding-circle), CC BY 4.0, https://fontawesome.com/license/free
+const VIEW = { hand: '-10 -81 660 660' };
+const flat = (k) => `<svg viewBox="${VIEW[k] || '0 0 100 100'}" width="64" height="64" aria-hidden="true">${k === 'hand' ? '<!-- Hands: Font Awesome Free, CC BY 4.0 -->' : ''}${FLAT[k]}</svg>`;
+
 const FACTS = [
-  ['Founded', 'Aug. 2022'],
-  ['Based in', 'Miami, Florida'],
-  ['Run by', 'Volunteers'],
-  ['Our work', 'Rescue. Rehab. Rehome. Repeat.'],
+  { ic: 'calendar', fi: 'calendar', k: 'Founded', v: 'Aug. 2022', d: 'It started with Romeo, a French bulldog rescued from a backyard breeder.' },
+  { ic: 'map', fi: 'pin', k: 'Home Base', v: 'Miami, Florida', d: 'We help dogs in Miami-Dade and back rescues across South Florida.' },
+  { ic: 'hands', fi: 'hand', k: 'Run By', v: 'Volunteers', d: 'Founded and run by Cata Balzano and funded almost entirely by our community.' },
+  { ic: 'paw', fi: 'bone', k: 'Named After', v: 'Bentley', d: 'Cata’s French bulldog, our first pup and the face in our logo.' },
 ];
 
 function kitArt(k) {
@@ -134,10 +144,16 @@ export function mediaPage() {
   </section>
 
   <section class="mk-sec" aria-labelledby="facts-h">
-    <h2 id="facts-h" class="section-h">Quick Facts</h2>
-    <ul class="mk-facts" role="list">
-      ${FACTS.map(([k, v]) => `<li><span>${k}</span><strong>${v}</strong></li>`).join('')}
-    </ul>
+    <h2 id="facts-h" class="section-h">Bentley’s Playhouse at a Glance</h2>
+    <div class="mk-tags">
+      <svg class="mk-tags__line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q500 40 1000 4" stroke="#E9A94B" stroke-width="4" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 4 Q500 40 1000 4" stroke="#FFBD59" stroke-width="2.4" fill="none" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg>
+      <ul class="mk-tags__list" role="list">
+        ${FACTS.map((f) => `<li class="mk-tag"><div class="mk-tag__in"><span class="mk-tag__str" aria-hidden="true"></span><div class="mk-tag__sh"><div class="mk-tag__card"><span class="mk-tag__k">${f.k}</span><strong class="mk-tag__v">${f.v}</strong><span class="mk-tag__d">${f.d}</span></div></div><span class="mk-tag__grom" aria-hidden="true"></span></div></li>`).join('')}
+      </ul>
+    </div>
+    <div class="mk-card">
+      ${FACTS.map((f) => `<div class="mk-card__row">${flat(f.fi)}<div><span class="mk-card__k">${f.k}</span><strong class="mk-card__v">${f.v}</strong><span class="mk-card__d">${f.d}</span></div></div>`).join('')}
+    </div>
   </section>
 
   <section class="mk-sec mk-contact" aria-labelledby="contact-h">
