@@ -20,6 +20,7 @@ export const COLLECTIONS = {
   events: { folder: 'content/events', images: 'src/assets/img/events', format: 'md', title: 'title' },
   episodes: { folder: 'content/episodes', images: 'src/assets/img/episodes', format: 'md', title: 'title' },
   pledges: { folder: 'content/pledges', images: 'src/assets/img/pledges', format: 'md', title: 'name' },
+  press: { folder: 'content/press', images: 'src/assets/press', format: 'md', title: 'title' },
   money: { folder: 'content/finances/entries', images: 'src/assets/finances/receipts', format: 'json', title: 'description' },
 };
 

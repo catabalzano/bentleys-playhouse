@@ -100,24 +100,24 @@ export function releaseHtml(d, body, opts = {}) {
   return `<article class="rl">
   <div class="wrap">
     <nav class="breadcrumb rl-crumb" aria-label="Breadcrumb"><a href="${href('')}">Home</a> › <a href="${href('media/')}">Press &amp; Media</a> › <span aria-current="page">Press release</span></nav>
-    <div class="rl-top">${tag('Press Release', 'blue')}${tag(type, TYPES[type])}<span class="rl-fir">For Immediate Release</span><span class="rl-date">${esc(apDate(d.date))}</span></div>
+    <div class="rl-top">${tag(type, TYPES[type])}<span class="rl-fir">For Immediate Release</span></div>
     <h1 class="rl-h">${esc(d.title || 'Headline')}</h1>
     ${d.subtitle ? `<p class="rl-sub">${esc(d.subtitle)}</p>` : ''}
-    <div class="rl-actions">
-      <a class="btn btn--primary" href="${esc(opts.pdfUrl || '#')}" download>${IC.download}<span>Download Release (PDF)</span></a>
-      ${hasAssets ? `<a class="btn btn--ghost" href="#assets">${IC.image}<span>Photos &amp; Assets</span></a>` : ''}
-      <button class="btn btn--ghost" type="button" data-copy-link="${esc(opts.pageUrl || '')}">${IC.link}<span>Copy Link</span></button>
-    </div>
     ${d.photo ? `<figure class="rl-hero"><img src="${esc(img(d.photo))}" alt="${esc(d.photoAlt || d.photoCaption || '')}">${d.photoCaption || d.photoCredit ? `<figcaption>${esc(d.photoCaption || '')}${d.photoCredit ? ` <span>Photo: ${esc(d.photoCredit)}</span>` : ''}</figcaption>` : ''}</figure>` : ''}
     <div class="rl-grid">
       <div class="rl-body">
         ${bodyHtml}
         <p class="rl-end" aria-label="End of release">###</p>
+        <div class="rl-actions">
+          <a class="btn btn--primary" href="${esc(opts.pdfUrl || '#')}" download>${IC.download}<span>Download Release (PDF)</span></a>
+          ${hasAssets ? `<a class="btn btn--ghost" href="#assets">${IC.image}<span>Photos &amp; Assets</span></a>` : ''}
+          <button class="btn btn--ghost" type="button" data-copy-link="${esc(opts.pageUrl || '')}">${IC.link}<span>Copy Link</span></button>
+        </div>
         ${opts.about ? `<section class="rl-about"><h2>About Bentley’s Playhouse</h2><p>${esc(opts.about)}</p></section>` : ''}
       </div>
       <aside class="rl-aside">
-        <div class="rl-card"><h2>Media Contact</h2><p class="rl-card__n">${esc(contact.name || '')}</p><p class="rl-card__r">${esc(contact.role || '')}</p>${contact.email ? `<a class="rl-card__l" href="mailto:${esc(contact.email)}?subject=${encodeURIComponent('Media inquiry: ' + (d.title || ''))}">${IC.mail} ${esc(contact.email)}</a>` : ''}</div>
-        <div class="rl-card"><h2>Download</h2><a class="rl-card__l" href="${esc(opts.pdfUrl || '#')}" download>${IC.download} Release (PDF)</a>${opts.zipUrl && photos.length ? `<a class="rl-card__l" href="${esc(opts.zipUrl)}" download>${IC.download} All photos (ZIP)</a>` : ''}</div>
+        <div class="rl-card"><h2>Media Contact</h2>${contact.email ? `<a class="rl-card__l" href="mailto:${esc(contact.email)}?subject=${encodeURIComponent('Media inquiry: ' + (d.title || ''))}">${IC.mail} ${esc(contact.email)}</a>` : ''}</div>
+        <div class="rl-card rl-card--dl"><h2>Download &amp; Share</h2><a class="rl-card__l" href="${esc(opts.pdfUrl || '#')}" download>${IC.download} <span>Release (PDF)</span></a>${opts.zipUrl && photos.length ? `<a class="rl-card__l" href="${esc(opts.zipUrl)}" download>${IC.download} <span>All photos (ZIP)</span></a>` : ''}${hasAssets ? `<a class="rl-card__l" href="#assets">${IC.image} <span>Photos &amp; Assets</span></a>` : ''}<button class="rl-card__l rl-card__btn" type="button" data-copy-link="${esc(opts.pageUrl || '')}">${IC.link} <span>Copy link</span></button></div>
       </aside>
     </div>
     ${hasAssets ? `<section class="rl-assets" id="assets" aria-labelledby="assets-h">

@@ -62,15 +62,16 @@
   }
 
   // Resize phone photos in the browser (max 1600px JPEG) so saving is quick.
-  function shrink(file) {
+  function shrink(file, max) {
+    max = max || 1600;
     return new Promise(function (resolve, reject) {
-      if (file.type === 'application/pdf') { var fr = new FileReader(); fr.onload = function () { resolve({ dataUrl: fr.result, name: file.name }); }; fr.onerror = reject; fr.readAsDataURL(file); return; }
+      if (!/^image\//.test(file.type)) { var fr = new FileReader(); fr.onload = function () { resolve({ dataUrl: fr.result, name: file.name }); }; fr.onerror = reject; fr.readAsDataURL(file); return; }
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
-        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
         c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.86), name: 'photo.jpg' });
+        resolve({ dataUrl: c.toDataURL('image/jpeg', max > 1600 ? 0.9 : 0.86), name: 'photo.jpg' });
       };
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('We couldn\'t read "' + file.name + '". Please use a JPG or PNG photo.')); };
       img.src = url;
@@ -272,8 +273,54 @@
       { k: 'summary', label: 'One or two sentences about it (optional)', type: 'text', wide: true },
     ]]],
   };
+
+  // Press releases (content/press) → /media/ list + /media/<slug>/ page with a PDF and an Assets section
+  var PRESS_TYPES = [['Launch', 'Launch'], ['Announcement', 'Announcement'], ['Partnership', 'Partnership'], ['Statement', 'Statement']];
+  COLS.press = {
+    label: 'Press releases', one: 'press release', icon: '📣', titleKey: 'title',
+    intro: 'Releases on the Press & Media page. Each one gets its own page, a downloadable PDF and an Assets section with its photos, videos and files.',
+    filters: [['published', 'Published'], ['draft', 'Drafts'], ['all', 'All']], filterKey: 'status',
+    thumb: function (d) { return d.photo; }, ph: function () { return '📣'; },
+    sub: function (d) { return [d.date, d.type, d.status === 'draft' ? 'Draft (not on the website)' : 'Published'].filter(Boolean).join(' · '); },
+    sort: function (a, b) { return String(b.data.date || '').localeCompare(a.data.date || ''); },
+    slugFrom: function (d) { return slugify(d.title).slice(0, 60); },
+    defaults: function () { return { date: today(), type: 'Announcement', status: 'draft', dateline: 'MIAMI' }; },
+    preview: true,
+    groups: [
+      ['The basics', [
+        { k: 'title', label: 'Headline', req: true, wide: true, hint: 'Title case, e.g. "Bentley’s Playhouse Launches a Free Community Calendar"' },
+        { k: 'subtitle', label: 'Subhead', type: 'text', wide: true, hint: 'One sentence under the headline that sums up the news.' },
+        { k: 'date', label: 'Release date', type: 'date', req: true },
+        { k: 'type', label: 'Type', type: 'chips1', options: PRESS_TYPES, req: true },
+        { k: 'status', label: 'Status', type: 'chips1', options: [['draft', 'Draft (only you see it)'], ['published', 'Published (on the website)']], req: true },
+        { k: 'dateline', label: 'Dateline city', hint: 'Starts the first paragraph, e.g. MIAMI (Dec. 1, 2026) —' },
+        { k: 'summary', label: 'One-line summary', type: 'text', wide: true, hint: 'Shown in the list on the Press & Media page and in link previews.' },
+      ]],
+      ['Lead photo', [
+        { k: 'photo', label: 'Lead photo', type: 'image', max: 3000, hint: 'The big photo at the top. It is also the first photo in the Assets section.' },
+        { k: 'photoCaption', label: 'Caption' }, { k: 'photoCredit', label: 'Photo credit', hint: 'e.g. "Bentley’s Playhouse" or the photographer’s name' },
+        { k: 'photoAlt', label: 'Photo description (for screen readers)', wide: true },
+      ]],
+      ['The release', [
+        { k: 'body', label: 'Release text', type: 'markdown', wide: true, req: true, hint: 'Start with who, what, when, where and why. A blank line starts a new paragraph. ## Heading makes a section heading. **bold**, *italic*, [link text](https://…) for links, and - at the start of a line for a bulleted list. The dateline is added for you.' },
+      ]],
+      ['Quote box', [
+        { k: 'quote', label: 'Quote', type: 'text', wide: true, hint: 'Without quotation marks. It appears in a quote box after the second paragraph.' },
+        { k: 'quoteBy', label: 'Who said it', hint: 'e.g. "Cata Balzano"' }, { k: 'quoteRole', label: 'Their title', hint: 'e.g. "founder of Bentley’s Playhouse"' },
+      ]],
+      ['Assets: photos', [
+        { k: 'gallery', label: 'More photos', type: 'repeat', wide: true, add: 'Add a photo', of: [{ k: 'image', label: 'Photo', type: 'image', max: 3000 }, { k: 'caption', label: 'Caption' }, { k: 'credit', label: 'Credit' }], hint: 'Journalists can download every photo, and all of them at once as a ZIP. Photos are kept at high resolution.' },
+      ]],
+      ['Assets: videos', [
+        { k: 'videos', label: 'Video links', type: 'repeat', wide: true, add: 'Add a video link', of: [{ k: 'url', label: 'YouTube or Instagram link' }, { k: 'caption', label: 'Short description' }] },
+      ]],
+      ['Assets: links & downloads', [
+        { k: 'links', label: 'Links and files', type: 'repeat', wide: true, add: 'Add a link or file', of: [{ k: 'label', label: 'Name', hint: 'e.g. "Event flyer (PDF)"' }, { k: 'url', label: 'Link (or upload a file below)' }, { k: 'file', label: 'File', type: 'file' }] },
+      ]],
+    ],
+  };
   var EVC = { spay: 'Spay/neuter', walk: 'Dog walk', adopt: 'Adoption', clinic: 'Vaccines & chips', fund: 'Fundraiser' };
-  var ORDER = ['pawsome', 'events', 'episodes', 'stories', 'rescues', 'dogs', 'money'];
+  var ORDER = ['pawsome', 'events', 'episodes', 'stories', 'rescues', 'dogs', 'press', 'money'];
 
   // ---------- sign-in ----------
   function card(inner) { app.className = ''; app.innerHTML = '<div class="gate"><div class="gate__card"><div class="card-top"></div><img class="gate__logo" src="../assets/img/logo-main.png" alt="">' + inner + '</div></div>'; }
@@ -559,12 +606,12 @@
       var uploads = {}, upN = 0;
       function addUpload(dataUrl, name) { var id = 'upload:' + (++upN) + ':' + name; uploads[id] = { id: id, name: name, base64: dataUrl }; S.preview[id] = dataUrl; return id; }
 
-      main().innerHTML = '<a class="back" href="#c/' + key + '">← ' + esc(C.label) + '</a><div class="head"><div><h1>' + esc(it ? (it.data[C.titleKey] || slug) : 'New ' + C.one) + '</h1></div>' + (it && key === 'pawsome' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../pawsome-pooches/' + esc(slug) + '/">View on site ↗</a>' : '') + '</div>' +
+      main().innerHTML = '<a class="back" href="#c/' + key + '">← ' + esc(C.label) + '</a><div class="head"><div><h1>' + esc(it ? (it.data[C.titleKey] || slug) : 'New ' + C.one) + '</h1></div>' + (it && key === 'pawsome' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../pawsome-pooches/' + esc(slug) + '/">View on site ↗</a>' : '') + (it && key === 'press' && it.data.status !== 'draft' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../media/' + esc(slug) + '/">View on site ↗</a>' : '') + '</div>' +
         '<form novalidate data-form>' + C.groups.map(function (g) { return '<section class="card"><h2>' + esc(g[0]) + '</h2><div class="grid">' + g[1].map(fieldHtml).join('') + '</div></section>'; }).join('') +
-        '<div class="actions"><button class="btn btn--go" type="submit">💾 Save' + (it ? ' changes' : '') + '</button>' + (it ? '<a class="btn btn--ghost" href="#spanish/' + encodeURIComponent(String(it.data[C.titleKey] || slug)) + '">🌎 Translate to Spanish</a>' : '') + (it ? '<button class="btn btn--danger" type="button" data-del>Delete</button>' : '') + '<span class="msg" data-msg role="status"></span></div></form>';
+        '<div class="actions"><button class="btn btn--go" type="submit">💾 Save' + (it ? ' changes' : '') + '</button>' + (C.preview ? '<button class="btn btn--blue" type="button" data-preview>👀 Preview</button>' : '') + (it ? '<a class="btn btn--ghost" href="#spanish/' + encodeURIComponent(String(it.data[C.titleKey] || slug)) + '">🌎 Translate to Spanish</a>' : '') + (it ? '<button class="btn btn--danger" type="button" data-del>Delete</button>' : '') + '<span class="msg" data-msg role="status"></span></div></form>';
 
       function fieldHtml(f) {
-        var id = 'f-' + f.k.replace(/\./g, '-'), v = f.k === 'body' ? data.body : get(data, f.k), cls = 'f' + (f.wide || ['images', 'markdown', 'focus'].indexOf(f.type) > -1 ? ' wide' : '');
+        var id = 'f-' + f.k.replace(/\./g, '-'), v = f.k === 'body' ? data.body : get(data, f.k), cls = 'f' + (f.wide || ['images', 'markdown', 'focus', 'repeat'].indexOf(f.type) > -1 ? ' wide' : '');
         var lab = '<label for="' + id + '">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : '') + '</label>';
         var hint = f.hint ? '<p class="hint">' + esc(f.hint) + '</p>' : '';
         var hide = f.show && !f.show(data) ? ' hidden' : '';
@@ -582,6 +629,7 @@
         else if (t === 'tags') inner = lab + '<div class="tagsbox" data-tags="' + f.k + '"></div>';
         else if (t === 'images' || t === 'image') inner = '<span class="lbl">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : '') + '</span><div class="photos" data-imgs="' + f.k + '" data-multi="' + (t === 'images') + '"></div>';
         else if (t === 'file') inner = lab + '<div class="fileline" data-file="' + f.k + '"></div>';
+        else if (t === 'repeat') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="repeat" data-repeat="' + f.k + '"></div>';
         else if (t === 'video') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="videobox" data-video="' + f.k + '"></div>';
         else if (t === 'sharefocus') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="sharebox" data-sharefocus="' + f.k + '"></div>';
         else if (t === 'focus') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="focusbox" data-focus="' + f.k + '" data-src="' + f.src + '"></div>';
@@ -708,7 +756,7 @@
           var inp = $('input[type=file]', box);
           inp.onchange = function () {
             var files = Array.prototype.slice.call(inp.files || []);
-            Promise.all(files.map(shrink)).then(function (rs) { var ids = rs.map(function (r) { return addUpload(r.dataUrl, r.name); }); put(multi ? arr.concat(ids) : ids.slice(0, 1)); }).catch(function (e) { toast(e.message); });
+            var fmax = (findField(k) || {}).max; Promise.all(files.map(function (f2) { return shrink(f2, fmax); })).then(function (rs) { var ids = rs.map(function (r) { return addUpload(r.dataUrl, r.name); }); put(multi ? arr.concat(ids) : ids.slice(0, 1)); }).catch(function (e) { toast(e.message); });
           };
         }
         draw();
@@ -726,6 +774,51 @@
         }
         draw();
       });
+
+      // repeatable lists (press release photos, video links, links & files)
+      $$('[data-repeat]').forEach(function (box) {
+        var k = box.getAttribute('data-repeat'), f = findField(k);
+        function arr() { var a = get(data, k); return Array.isArray(a) ? a : []; }
+        function save(a) { set(data, k, a); dirty = true; }
+        function draw() {
+          var a = arr();
+          box.innerHTML = a.map(function (item, i) {
+            return '<div class="rep">' + f.of.map(function (sf) {
+              var v = item[sf.k] || '', id = 'r-' + k + '-' + i + '-' + sf.k;
+              if (sf.type === 'image') return '<div class="rep__f rep__img"><span class="lbl">' + esc(sf.label) + '</span>' + (v ? '<img alt="" src="' + esc(imgSrc(v)) + '">' : '') + '<label class="btn btn--ghost btn--sm"><input type="file" accept="image/*" hidden data-ri="' + i + '" data-rk="' + sf.k + '">' + (v ? 'Replace photo' : '＋ Choose photo') + '</label></div>';
+              if (sf.type === 'file') return '<div class="rep__f"><span class="lbl">' + esc(sf.label) + '</span>' + (v ? (uploads[v] ? '<span>📎 New file ready to save</span> ' : '<a href="' + esc(imgSrc(v)) + '" target="_blank" rel="noopener">📎 ' + esc(String(v).split('/').pop()) + '</a> ') + '<button type="button" class="btn btn--ghost btn--sm" data-rclear="' + i + '" data-rk="' + sf.k + '">Remove file</button> ' : '') + '<label class="btn btn--ghost btn--sm"><input type="file" hidden data-ri="' + i + '" data-rk="' + sf.k + '" data-rfile>' + (v ? 'Replace file' : '＋ Upload a file') + '</label></div>';
+              return '<div class="rep__f"><label for="' + id + '">' + esc(sf.label) + '</label><input type="text" id="' + id + '" value="' + esc(v) + '" data-ri="' + i + '" data-rk="' + sf.k + '">' + (sf.hint ? '<p class="hint">' + esc(sf.hint) + '</p>' : '') + '</div>';
+            }).join('') + '<div class="rep__tools">' + (i ? '<button type="button" class="btn btn--ghost btn--sm" data-rup="' + i + '">↑ Move up</button>' : '') + '<button type="button" class="btn btn--danger btn--sm" data-rdel="' + i + '">Remove</button></div></div>';
+          }).join('') + '<button type="button" class="btn btn--blue btn--sm" data-radd>＋ ' + esc(f.add || 'Add') + '</button>';
+          $$('input[type=text][data-ri]', box).forEach(function (inp) { inp.oninput = function () { var a2 = arr(); a2[+inp.getAttribute('data-ri')][inp.getAttribute('data-rk')] = inp.value; save(a2); }; });
+          $$('input[type=file][data-ri]', box).forEach(function (inp) {
+            inp.onchange = function () {
+              var file = inp.files[0]; if (!file) return;
+              var i = +inp.getAttribute('data-ri'), sk = inp.getAttribute('data-rk'), sf = f.of.filter(function (x) { return x.k === sk; })[0];
+              shrink(file, sf.max).then(function (r) { var a2 = arr(); a2[i][sk] = addUpload(r.dataUrl, inp.hasAttribute('data-rfile') ? file.name.replace(/[^\w.-]+/g, '-') : r.name); save(a2); draw(); }).catch(function (e) { toast(e.message); });
+            };
+          });
+          $$('[data-rclear]', box).forEach(function (b) { b.onclick = function () { var a2 = arr(); a2[+b.getAttribute('data-rclear')][b.getAttribute('data-rk')] = ''; save(a2); draw(); }; });
+          $$('[data-rdel]', box).forEach(function (b) { b.onclick = function () { var a2 = arr(); a2.splice(+b.getAttribute('data-rdel'), 1); save(a2); draw(); }; });
+          $$('[data-rup]', box).forEach(function (b) { b.onclick = function () { var a2 = arr(), i = +b.getAttribute('data-rup'); a2.splice(i - 1, 0, a2.splice(i, 1)[0]); save(a2); draw(); }; });
+          $('[data-radd]', box).onclick = function () { var a2 = arr(); var o = {}; f.of.forEach(function (sf) { o[sf.k] = ''; }); a2.push(o); save(a2); draw(); };
+        }
+        draw();
+      });
+
+      // Preview: the release exactly as it will look on the website (same renderer as the site)
+      var pv = $('[data-preview]');
+      if (pv) pv.onclick = function () {
+        var w = window.open('', '_blank');
+        if (!w) { toast('Please allow pop-ups to see the preview.'); return; }
+        import('./press-render.mjs').then(function (R) {
+          var d = JSON.parse(JSON.stringify(data)), body = d.body || '';
+          var abs = function (u) { return /^(data:|https?:)/.test(u) ? u : new URL(u, location.href).href; };
+          var art = R.releaseHtml(d, body, { img: function (v) { return abs(imgSrc(v)); }, href: function (p2) { return abs('../' + p2); }, pdfUrl: '#', zipUrl: '#', about: 'Bentley’s Playhouse is a grassroots, volunteer-run dog rescue and advocacy organization founded by Cata Balzano in Miami in August 2022. Rescue. Rehab. Rehome. Repeat. Learn more at bentleysplayhouse.org.', contact: { email: 'hello@bentleysplayhouse.org' } });
+          var html = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview: ' + R.esc(d.title || '') + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Fredoka:wght@400..700&family=Caveat:wght@700&display=swap"><link rel="stylesheet" href="' + abs('../assets/css/site.css') + '"><style>body{background:var(--cream)}.pv-bar{position:sticky;top:0;z-index:9;background:#8C52FF;color:#fff;font:700 14px/1.4 Figtree,sans-serif;padding:10px 16px;text-align:center}</style></head><body><div class="pv-bar">Preview: this is how the release will look. ' + (d.status === 'draft' ? 'It is a draft, so it isn’t on the website yet.' : 'Save to publish your changes.') + ' The PDF and ZIP are made when you save.</div><main>' + art + '</main></body></html>');
+          w.location.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        }).catch(function () { w.close(); toast('The preview couldn’t load. Please try again in a minute.'); });
+      };
 
       form.onsubmit = function (e) {
         e.preventDefault();

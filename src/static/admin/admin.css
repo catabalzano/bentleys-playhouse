@@ -261,3 +261,12 @@ dialog.modal::backdrop{background:rgba(31,29,43,.55);backdrop-filter:blur(3px)}
 .sc__ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .sc__ctl label{display:flex;align-items:center;gap:8px;font-weight:700}
 .sc__ctl input[type=range]{width:180px}
+
+/* repeatable lists (press release photos, video links, links & files) */
+.repeat { display: grid; gap: 12px; }
+.rep { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; padding: 14px; border: 2px solid #D9E0F5; border-radius: 14px; background: #F8F9FF; }
+.rep__f { display: grid; gap: 4px; align-content: start; }
+.rep__f input[type=text] { width: 100%; }
+.rep__img img { width: 100%; max-width: 220px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #DDE4FF; }
+.rep__tools { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.repeat > [data-radd] { justify-self: start; }

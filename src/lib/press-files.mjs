@@ -32,7 +32,7 @@ export function releasePdf(ROOT, r, { site, url, outFile }) {
     doc.moveTo(X, 110).lineTo(X + W, 110).lineWidth(2).strokeColor(C.gold).stroke();
     doc.y = 126;
     doc.font('K').fontSize(8.5).fillColor(C.blue).text(`PRESS RELEASE  ·  ${String(r.type || 'Announcement').toUpperCase()}  ·  FOR IMMEDIATE RELEASE`, X, doc.y, { characterSpacing: 1.2 });
-    doc.moveDown(0.3).font('B').fontSize(10).fillColor(C.muted).text(apDate(r.date));
+    doc.moveDown(0.3);
     doc.moveDown(0.6).font('H').fontSize(24).fillColor(C.ink).text(r.title || '', { lineGap: 1 });
     if (r.subtitle) doc.moveDown(0.35).font('B').fontSize(13).fillColor(C.muted).text(r.subtitle, { lineGap: 2 });
     doc.moveDown(0.8);
@@ -78,7 +78,7 @@ export function releasePdf(ROOT, r, { site, url, outFile }) {
     doc.font('K').fontSize(8.5).fillColor(C.muted).text("ABOUT BENTLEY'S PLAYHOUSE", { characterSpacing: 1.2 });
     doc.moveDown(0.25).font('B').fontSize(10).fillColor(C.ink).text(about, { lineGap: 2 });
     doc.moveDown(0.9).font('K').fontSize(8.5).fillColor(C.muted).text('MEDIA CONTACT', { characterSpacing: 1.2 });
-    doc.moveDown(0.25).font('BB').fontSize(10).fillColor(C.ink).text('Cata Balzano, Founder', { continued: true }).font('B').text('  ·  ' + site.contact.email);
+    doc.moveDown(0.25).font('BB').fontSize(10).fillColor(C.ink).text(site.contact.email);
 
     // assets
     const gallery = [].concat(r.photo ? [{ image: r.photo, caption: r.photoCaption, credit: r.photoCredit }] : [], (r.gallery || []).filter((g) => g && g.image && g.image !== r.photo));
@@ -95,7 +95,9 @@ export function releasePdf(ROOT, r, { site, url, outFile }) {
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
       doc.switchToPage(i);
+      const mb = doc.page.margins.bottom; doc.page.margins.bottom = 0;
       doc.font('B').fontSize(8).fillColor(C.muted).text(`${url}  ·  Page ${i + 1} of ${range.count}`, X, doc.page.height - 40, { width: W, align: 'center', lineBreak: false });
+      doc.page.margins.bottom = mb;
     }
     doc.end();
   });
@@ -108,10 +110,10 @@ export function writeZip(entries, outFile) {
   const parts = [], central = []; let offset = 0;
   for (const { name, data } of entries) {
     const nameBuf = Buffer.from(name, 'utf8'), comp = zlib.deflateRawSync(data), crc = crc32(data);
-    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(8, 8); h.writeUInt32LE(0, 10);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(8, 8); h.writeUInt16LE(0, 10); h.writeUInt16LE(((2026 - 1980) << 9) | (1 << 5) | 1, 12);
     h.writeUInt32LE(crc, 14); h.writeUInt32LE(comp.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(nameBuf.length, 26); h.writeUInt16LE(0, 28);
     parts.push(h, nameBuf, comp);
-    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(8, 10); c.writeUInt32LE(0, 12);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(8, 10); c.writeUInt16LE(0, 12); c.writeUInt16LE(((2026 - 1980) << 9) | (1 << 5) | 1, 14);
     c.writeUInt32LE(crc, 16); c.writeUInt32LE(comp.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(nameBuf.length, 28); c.writeUInt32LE(offset, 42);
     central.push(c, nameBuf);
     offset += 30 + nameBuf.length + comp.length;
