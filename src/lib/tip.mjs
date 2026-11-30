@@ -15,6 +15,7 @@ export function tipPage() {
   ${breadcrumb([['Home', ''], ['Get Help', 'get-help/'], ['Submit a Tip', '']])}
   <h1 class="page-h">Submit a Tip</h1>
   <p class="page-lede">Seen an animal being hurt, neglected or put in danger in Miami? Tell us what's happening. We read every tip, look into it and, when it helps the animal, bring it to the right people.</p>
+  <p class="app-note">${icon('alert', { size: 18 })} <span>Is a dog hurt or in danger? Follow our <a href="${href('get-help/emergency/')}">emergency steps</a> first. They're the proper steps to take, in order, and who to call for each one.</span></p>
   <p class="app-note">${icon('shield', { size: 18 })} Want to report a negligence case at Miami-Dade Animal Services? Use this form too.</p>
 </div></section>
 <div class="wrap wrap--text app-wrap">
