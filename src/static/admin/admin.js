@@ -64,6 +64,17 @@
   // Resize phone photos in the browser (max 1600px JPEG) so saving is quick.
   // Crop & zoom (Dec. 5, 2026): drag the photo inside the square and zoom with the slider; "Use this crop" makes a new
   // square JPEG (up to 1600 px) from the original, so a badly framed photo becomes a well framed one everywhere on the site.
+  // The website's copies of pup photos carry the watermark, so cropping always starts from the clean original in the repo
+  // (or the photo just added in this session). Otherwise the build would add a second watermark on top (Dec. 5, 2026).
+  var REPO_RAW = 'https://raw.githubusercontent.com/catabalzano/bentleys-playhouse/main/src';
+  function originalSrc(p) {
+    if (!p) return '';
+    if (S.preview[p]) return S.preview[p];
+    if (/^data:|^blob:/.test(p)) return p;
+    if (/^https?:/.test(p)) return p;
+    var path = (p.charAt(0) === '/' ? p : '/assets/img/' + p).split('?')[0];
+    return /^\/assets\//.test(path) ? REPO_RAW + path + '?t=' + Date.now() : imgSrc(p);
+  }
   function cropper(box, src, done, cancel) {
     var V = 280;
     box.innerHTML = '<div class="crop"><div class="crop__vp" data-vp><img alt="" draggable="false" data-cimg><span class="crop__grid" aria-hidden="true"></span></div>' +
@@ -75,7 +86,8 @@
     function clamp() { var s = s0 * z; x = Math.min(0, Math.max(V - W * s, x)); y = Math.min(0, Math.max(V - H * s, y)); }
     function paint() { var s = s0 * z; clamp(); im.style.width = W * s + 'px'; im.style.height = H * s + 'px'; im.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     im.onload = function () { W = im.naturalWidth; H = im.naturalHeight; s0 = Math.max(V / W, V / H); x = (V - W * s0) / 2; y = (V - H * s0) / 2; paint(); };
-    im.onerror = function () { box.innerHTML = '<p class="msg err">Couldn\'t open this photo for cropping.</p>'; };
+    im.onerror = function () { box.innerHTML = '<p class="msg err">Couldn\'t open the original of this photo. If you just added it, save first and try again in a few minutes.</p><button type="button" class="btn btn--ghost btn--sm" data-cancel>Back</button>'; $('[data-cancel]', box).onclick = cancel; };
+    if (/^https?:/.test(src)) im.crossOrigin = 'anonymous';
     im.src = src;
     zi.oninput = function () { var c = V / 2, s = s0 * z, nz = +zi.value, ns = s0 * nz; x = c - (c - x) * ns / s; y = c - (c - y) * ns / s; z = nz; paint(); };
     var drag = null;
@@ -724,7 +736,7 @@
           $$('[data-sel]', box).forEach(function (b) { b.onclick = function () { sel = +b.getAttribute('data-sel'); draw(); }; });
           $('[data-crop]', box).onclick = function () {
             var slot = document.createElement('div'); slot.className = 'crop-slot'; $('[data-pick]', box).replaceWith(slot); $('.focus__side', box).hidden = true;
-            cropper(slot, imgSrc(p), function (dataUrl) {
+            cropper(slot, originalSrc(p), function (dataUrl) {
               var name = key(p).replace(/^upload:\d+:/, '').replace(/\.[a-z]+$/i, '') + '-crop.jpg';
               var id = addUpload(dataUrl, name), all = get(data, srcK) || [];
               var j = all.findIndex(function (q) { return (typeof q === 'string' ? q : q && q.image) === p; });
