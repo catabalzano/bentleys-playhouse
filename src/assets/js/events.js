@@ -61,11 +61,19 @@
     var details = [e.time && T('Time: ') + tm(e.time), e.price && T('Cost: ') + e.price, e.link].filter(Boolean).join('\n');
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + s + '/' + en + '&details=' + encodeURIComponent(details) + '&location=' + encodeURIComponent([e.venue, e.address, e.city].filter(Boolean).join(', '));
   }
+  // an event that started before today but is still running shows its last day ("Thru 23 Dec") instead of its start date
+  function dateBox(e, d) {
+    if (e.endDate && e.endDate !== e.date && e.date < TODAY) {
+      var end = new Date(e.endDate + 'T12:00:00');
+      return '<div class="ev-item__date"><span>' + (ES ? 'Hasta' : 'Thru') + '</span><b>' + end.getDate() + '</b><span>' + MONTHS[end.getMonth()].slice(0, 3) + '</span></div>';
+    }
+    return '<div class="ev-item__date"><span>' + DOW[d.getDay()].slice(0, 3) + '</span><b>' + d.getDate() + '</b><span>' + MONTHS[d.getMonth()].slice(0, 3) + '</span></div>';
+  }
   function row(e) {
     var c = CATS[e.cat], d = new Date(e.date + 'T12:00:00'), where = [e.venue, e.address, e.address && e.city && e.address.toLowerCase().indexOf(e.city.toLowerCase()) > -1 ? '' : e.city].filter(Boolean).join(', ');
     var multi = e.endDate && e.endDate !== e.date ? ' – ' + md(new Date(e.endDate + 'T12:00:00')) : '';
     return '<li class="ev-item" style="--c:' + c.color + ';--ink:' + c.ink + ';--tint:' + c.tint + '">' +
-      '<div class="ev-item__date"><span>' + DOW[d.getDay()].slice(0, 3) + '</span><b>' + d.getDate() + '</b><span>' + MONTHS[d.getMonth()].slice(0, 3) + '</span></div>' +
+      dateBox(e, d) +
       '<div class="ev-item__bar"></div>' +
       '<div class="ev-item__body"><h3 class="ev-item__h">' + esc(e.title) + '</h3>' +
       '<p class="ev-item__meta">' + [tm(e.time), e.city || e.venue].filter(Boolean).map(esc).join(' · ') + (multi ? ' · ' + T('until') + esc(multi.slice(2)) : '') + (e.price ? ' · <b class="' + (/^(free|gratis)/i.test(e.price) ? 'is-free' : '') + '">' + esc(e.price) + '</b>' : '') + '</p>' +

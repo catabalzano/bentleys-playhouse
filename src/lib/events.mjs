@@ -26,10 +26,11 @@ export function prepEvents(list) {
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 }
 
-function rowHtml(e) {
-  const d = new Date(e.date + 'T12:00:00');
+function rowHtml(e, today = '') {
+  const ongoing = e.endDate && e.endDate !== e.date && today && e.date < today;
+  const d = new Date((ongoing ? e.endDate : e.date) + 'T12:00:00');
   const c = EVENT_CATS[e.cat];
-  return `<li class="ev-item" style="--c:${c.color};--ink:${c.ink}"><div class="ev-item__date"><span>${DOW[d.getDay()]}</span><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div class="ev-item__bar"></div><div class="ev-item__body"><h3 class="ev-item__h">${esc(e.title)}</h3><p class="ev-item__meta">${[e.time, e.city || e.venue].filter(Boolean).map(esc).join(' · ')}${e.price ? ` · <b class="${/^free/i.test(e.price) ? 'is-free' : ''}">${esc(e.price)}</b>` : ''}</p></div></li>`;
+  return `<li class="ev-item" style="--c:${c.color};--ink:${c.ink}"><div class="ev-item__date"><span>${ongoing ? 'Thru' : DOW[d.getDay()]}</span><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div class="ev-item__bar"></div><div class="ev-item__body"><h3 class="ev-item__h">${esc(e.title)}</h3><p class="ev-item__meta">${[e.time, e.city || e.venue].filter(Boolean).map(esc).join(' · ')}${e.price ? ` · <b class="${/^free/i.test(e.price) ? 'is-free' : ''}">${esc(e.price)}</b>` : ''}</p></div></li>`;
 }
 
 export function eventsPage(events) {
@@ -59,7 +60,7 @@ export function eventsPage(events) {
     </aside>
     <div class="ev-list">
       <div class="ev-list__head"><h2 class="ev-list__h" data-ev-heading>Coming Up</h2><button type="button" class="ev-list__all" data-ev-all hidden>Show the whole month</button></div>
-      <ul class="ev-items" role="list" data-ev-list>${upcoming.map(rowHtml).join('') || `<li class="ev-empty">No events listed yet. Check back soon.</li>`}</ul>
+      <ul class="ev-items" role="list" data-ev-list>${upcoming.map((e) => rowHtml(e, today)).join('') || `<li class="ev-empty">No events listed yet. Check back soon.</li>`}</ul>
       <div class="ev-submit"><div class="ev-submit__text"><p class="ev-submit__h">Know about a free or low-cost dog event in South Florida?</p><p>Email us at <a href="mailto:${esc(ctx.site.contact.email)}?subject=${encodeURIComponent('Event for the Community Calendar')}">${esc(ctx.site.contact.email)}</a> and we'll add it. Event partners can <a href="${href('events/add/')}">add events with their access code</a>.</p></div><a class="btn btn--ghost" href="${href('contact/')}?topic=event">Contact form</a></div>
       <p class="ev-note">We list events run by shelters, clinics, rescues and community groups. Details can change, so please confirm with the organizer before you go.</p>
     </div>
