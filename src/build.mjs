@@ -226,7 +226,7 @@ await (async () => {
   const logo = path.join(ROOT, 'src/assets/img/logo-badge.png'), wordmark = path.join(ROOT, 'src/assets/img/logo-watermark.png');
   // photos of adopted pups get a big see-through "ADOPTED" instead of the big logo (Cata, Oct 16)
   const focusOf = new Map();
-  for (const d of pooches) { const m = /^(\d{1,3})% (\d{1,3})%$/.exec(String(d.photoFocus || '')); if (m && d.photos[0]) focusOf.set(path.basename(String(d.photos[0])), [Math.min(100, +m[1]) / 100, Math.min(100, +m[2]) / 100]); }
+  for (const d of pooches) d.photos.forEach((ph, i) => { const m = /^(\d{1,3})% (\d{1,3})%$/.exec(P3.frameOf(d, ph, i)); if (m) focusOf.set(path.basename(String(ph).split('?')[0]), [Math.min(100, +m[1]) / 100, Math.min(100, +m[2]) / 100]); });
   const adoptedFiles = new Set();
   for (const d of pooches) if (d.status === 'adopted') for (const ph of [...d.photos, d.sharePhoto].filter(Boolean)) adoptedFiles.add(path.basename(String(ph)));
   let n = 0;

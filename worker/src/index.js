@@ -299,6 +299,7 @@ function buildMarkdown(dog, slug, photoPaths, opt) {
     `needs: ${dog.needs === 'both' ? 'both' : dog.needs === 'foster' ? 'foster' : 'adoption'}`,
     'photos:',
     ...photoPaths.map((p) => `  - ${yq(p)}`),
+    ...((f) => { const keys = Object.keys(f); const main = photoPaths[0] && f[photoPaths[0].split('/').pop()]; return [...(main ? [`photoFocus: ${yq(main)}`] : []), ...(keys.length ? ['photoFrames:', ...keys.map((k) => `  ${yq(k)}: ${yq(f[k])}`)] : [])]; })(opt.frames || {}),
     `photoAlt: ${yq(opt.photoAlt || `${opt.name || dog.name}, ${dog.breed}`)}`,
     `tagline: ${yq(opt.tagline || '')}`,
     `breed: ${yq(dog.breed)}`,
@@ -358,14 +359,21 @@ async function publish(env, token, r, edits) {
   const baseCommit = await call('GET', `/git/commits/${baseSha}`);
   const tree = [];
   const photoPaths = [];
+  const frames = {}; // framing picked in the admin for each photo: { "raj-2.jpg": "50% 20%" }
   for (let k = 0; k < order.length; k++) {
-    const { value, metadata } = await env.SUBMISSIONS.getWithMetadata(`photo:${r.id}:${order[k]}`, 'arrayBuffer');
-    if (!value) continue;
+    // a photo cropped in the admin (square JPEG made in the browser) replaces the original
+    const crop = String((edits.photoCrops || {})[order[k]] || '');
+    const cropB64 = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(crop) && crop.length < 6e6 ? crop.slice(23) : '';
+    let value, metadata;
+    if (cropB64) { value = null; metadata = { type: 'image/jpeg' }; } else ({ value, metadata } = await env.SUBMISSIONS.getWithMetadata(`photo:${r.id}:${order[k]}`, 'arrayBuffer'));
+    if (!value && !cropB64) continue;
     const ext = (metadata && metadata.type) === 'image/png' ? 'png' : (metadata && metadata.type) === 'image/webp' ? 'webp' : 'jpg';
     const file = `${slug}${k ? '-' + (k + 1) : ''}.${ext}`;
-    const blob = await call('POST', '/git/blobs', { content: b64(value), encoding: 'base64' });
+    const blob = await call('POST', '/git/blobs', { content: cropB64 || b64(value), encoding: 'base64' });
     tree.push({ path: `src/assets/img/pawsome/${file}`, mode: '100644', type: 'blob', sha: blob.sha });
     photoPaths.push(`/assets/img/pawsome/${file}`);
+    const fr = String((edits.photoFrames || {})[order[k]] || '');
+    if (/^\d{1,3}% \d{1,3}%$/.test(fr) && fr !== '50% 50%') frames[file] = fr;
   }
   // Instagram Story images made in the admin when approving (Scrapbook, Ticket, Poster), for the "listing is live" email
   const stories = [];
@@ -379,7 +387,7 @@ async function publish(env, token, r, edits) {
   }
   const md = buildMarkdown(r.dog, slug, photoPaths, {
     name, tagline: clean(edits.tagline, 220), story: cleanLong(edits.story, 5000), urgent: !!edits.urgent,
-    photoAlt: clean(edits.photoAlt, 200), contactInstagram: clean(edits.contactInstagram, 60).replace(/^@/, ''), contactInstructions: cleanLong(edits.contactInstructions, 800), submissionId: r.id,
+    frames, photoAlt: clean(edits.photoAlt, 200), contactInstagram: clean(edits.contactInstagram, 60).replace(/^@/, ''), contactInstructions: cleanLong(edits.contactInstructions, 800), submissionId: r.id,
   });
   const mdBlob = await call('POST', '/git/blobs', { content: md, encoding: 'utf-8' });
   tree.push({ path: `content/pawsome/${slug}.md`, mode: '100644', type: 'blob', sha: mdBlob.sha });

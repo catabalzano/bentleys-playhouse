@@ -270,3 +270,27 @@ dialog.modal::backdrop{background:rgba(31,29,43,.55);backdrop-filter:blur(3px)}
 .rep__img img { width: 100%; max-width: 220px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #DDE4FF; }
 .rep__tools { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
 .repeat > [data-radd] { justify-self: start; }
+/* framing every photo (Dec. 5, 2026) */
+.focus__pick{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.focus__thumb{display:grid;gap:4px;justify-items:center;padding:4px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;font:800 12px/1.2 inherit;color:var(--muted)}
+.focus__thumb img{width:64px;height:64px;object-fit:cover;border-radius:9px;display:block}
+.focus__thumb.is-on{border-color:var(--orange,#FF914D);color:inherit}
+.focus__sq{width:200px;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#eee}
+.focus__sq img{width:100%;height:100%;object-fit:cover;display:block}
+/* submitted pups: show each photo whole, so you see the full picture before framing it */
+.sub .photos figure img{object-fit:contain!important;background:#f1eefb}
+.sub-frame{margin:14px 0 4px}
+.sub-frame>.lbl{display:block;font-weight:800;margin-bottom:4px}
+.sub-frame .focus__full{width:190px}
+.sub-frame .focus__card{width:200px}
+.sub-frame .focus__sq{width:150px}
+/* crop & zoom */
+.crop{display:grid;gap:10px;justify-items:start}
+.crop__vp{position:relative;width:280px;height:280px;border-radius:16px;overflow:hidden;background:#222;cursor:grab;touch-action:none;box-shadow:0 0 0 3px var(--orange,#FF914D)}
+.crop__vp:active{cursor:grabbing}
+.crop__vp img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+.crop__grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(255,255,255,.5) 33.33%,transparent calc(33.33% + 1px),transparent calc(66.66% - 1px),rgba(255,255,255,.5) 66.66%,transparent calc(66.66% + 1px)),linear-gradient(transparent calc(33.33% - 1px),rgba(255,255,255,.5) 33.33%,transparent calc(33.33% + 1px),transparent calc(66.66% - 1px),rgba(255,255,255,.5) 66.66%,transparent calc(66.66% + 1px))}
+.crop__zoom{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;width:280px}
+.crop__zoom input{flex:1}
+.crop__btns{display:flex;gap:8px;flex-wrap:wrap}
+.focus__side .btn{margin-top:2px}

@@ -62,6 +62,36 @@
   }
 
   // Resize phone photos in the browser (max 1600px JPEG) so saving is quick.
+  // Crop & zoom (Dec. 5, 2026): drag the photo inside the square and zoom with the slider; "Use this crop" makes a new
+  // square JPEG (up to 1600 px) from the original, so a badly framed photo becomes a well framed one everywhere on the site.
+  function cropper(box, src, done, cancel) {
+    var V = 280;
+    box.innerHTML = '<div class="crop"><div class="crop__vp" data-vp><img alt="" draggable="false" data-cimg><span class="crop__grid" aria-hidden="true"></span></div>' +
+      '<label class="crop__zoom"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1" data-z></label>' +
+      '<p class="hint">Drag the photo to move it. Keep the dog\'s face in the middle.</p>' +
+      '<div class="crop__btns"><button type="button" class="btn btn--go btn--sm" data-use>✓ Use this crop</button><button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancel</button></div></div>';
+    var vp = $('[data-vp]', box), im = $('[data-cimg]', box), zi = $('[data-z]', box);
+    var W = 0, H = 0, s0 = 1, z = 1, x = 0, y = 0;
+    function clamp() { var s = s0 * z; x = Math.min(0, Math.max(V - W * s, x)); y = Math.min(0, Math.max(V - H * s, y)); }
+    function paint() { var s = s0 * z; clamp(); im.style.width = W * s + 'px'; im.style.height = H * s + 'px'; im.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+    im.onload = function () { W = im.naturalWidth; H = im.naturalHeight; s0 = Math.max(V / W, V / H); x = (V - W * s0) / 2; y = (V - H * s0) / 2; paint(); };
+    im.onerror = function () { box.innerHTML = '<p class="msg err">Couldn\'t open this photo for cropping.</p>'; };
+    im.src = src;
+    zi.oninput = function () { var c = V / 2, s = s0 * z, nz = +zi.value, ns = s0 * nz; x = c - (c - x) * ns / s; y = c - (c - y) * ns / s; z = nz; paint(); };
+    var drag = null;
+    vp.onpointerdown = function (e) { drag = { px: e.clientX, py: e.clientY, x: x, y: y }; try { vp.setPointerCapture(e.pointerId); } catch (er) {} };
+    vp.onpointermove = function (e) { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; paint(); };
+    vp.onpointerup = vp.onpointercancel = function () { drag = null; };
+    vp.onwheel = function (e) { e.preventDefault(); zi.value = Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); zi.oninput(); };
+    $('[data-cancel]', box).onclick = cancel;
+    $('[data-use]', box).onclick = function () {
+      var s = s0 * z, sw = V / s, out = Math.round(Math.min(1600, sw)), c = document.createElement('canvas');
+      c.width = c.height = out;
+      c.getContext('2d').drawImage(im, -x / s, -y / s, sw, sw, 0, 0, out, out);
+      try { done(c.toDataURL('image/jpeg', 0.88)); } catch (er) { toast('Couldn\'t crop this photo. Try again after saving.'); }
+    };
+  }
+
   function shrink(file, max) {
     max = max || 1600;
     return new Promise(function (resolve, reject) {
@@ -109,7 +139,7 @@
         ]],
         ['Photos', [
           { k: 'photos', label: 'Photos', type: 'images', wide: true, hint: 'The first photo is the main one. Use the arrows to reorder.' },
-          { k: 'photoFocus', label: 'Frame the main photo', type: 'focus', src: 'photos', wide: true, hint: 'Tap the dog\'s face on the left photo. The preview on the right is exactly how the card looks on the website.' },
+          { k: 'photoFocus', label: 'Frame the photos', type: 'focus', src: 'photos', wide: true, hint: 'Pick a photo, then tap the dog\'s face. The previews on the right are exactly how it looks on the website.' },
           { k: 'video', label: 'Video (optional)', type: 'video', wide: true, hint: 'One short video of the pup, up to 25 MB (about 30 seconds). It shows under the photos on the pup\'s page.' },
           { k: 'sharePhoto', label: 'Photo for social shares (optional)', type: 'image', hint: 'A wide photo works best. Leave empty to use the first photo.' },
           { k: 'photoAlt', label: 'Photo description', hint: 'For screen readers, e.g. "Luna, a tan pit mix, sitting in the grass"' },
@@ -667,32 +697,54 @@
         }
         draw();
       });
-      // photo framing (where the card crop is centered)
+      // photo framing: every photo gets its own framing point (Cata, Dec. 5, 2026). Stored as photoFrames { "file.jpg": "x% y%" };
+      // the main photo's point is also kept in photoFocus (the card, the share card and the watermark read it).
       var focusRedraw = function () {};
       $$('[data-focus]').forEach(function (box) {
-        var k = box.getAttribute('data-focus'), srcK = box.getAttribute('data-src');
-        function main() { var a = get(data, srcK) || []; var p = a[0]; return typeof p === 'string' ? p : p && p.image; }
-        function pos() { var v = String(get(data, k) || ''); var m = v.match(/^(\d{1,3})% (\d{1,3})%$/); return m ? [+m[1], +m[2]] : [50, 50]; }
+        var k = box.getAttribute('data-focus'), srcK = box.getAttribute('data-src'), sel = 0;
+        function list() { return (get(data, srcK) || []).map(function (p) { return typeof p === 'string' ? p : p && p.image; }).filter(Boolean); }
+        var key = function (p) { return String(p).split('?')[0].split('/').pop(); };
+        function frames() { if (!data.photoFrames || typeof data.photoFrames !== 'object') data.photoFrames = {}; return data.photoFrames; }
+        function pos(p, i) { var v = String(frames()[key(p)] || (i === 0 ? get(data, k) : '') || ''); var m = v.match(/^(\d{1,3})% (\d{1,3})%$/); return m ? [+m[1], +m[2]] : [50, 50]; }
+        function save(p, i, v) {
+          var f = frames(); if (v) f[key(p)] = v; else delete f[key(p)];
+          if (i === 0) set(data, k, v || '');
+          dirty = true;
+        }
         function draw() {
-          var p = main();
-          if (!p) { box.innerHTML = '<p class="hint">Add a photo first.</p>'; return; }
-          var xy = pos(), src = esc(imgSrc(p));
-          box.innerHTML = '<div class="focus__full" data-pick title="Tap the dog\'s face"><img alt="" src="' + src + '" draggable="false"><span class="focus__dot" style="left:' + xy[0] + '%;top:' + xy[1] + '%"></span></div>' +
-            '<div class="focus__side"><span class="focus__cap">How the card looks</span><div class="focus__card"><img alt="" src="' + src + '" style="object-position:' + xy[0] + '% ' + xy[1] + '%"><span class="focus__ribbon">NEW THIS WEEK</span></div>' +
-            '<button type="button" class="btn btn--ghost btn--sm" data-reset>Center it again</button></div>';
+          var arr = list();
+          if (!arr.length) { box.innerHTML = '<p class="hint">Add a photo first.</p>'; return; }
+          if (sel >= arr.length) sel = 0;
+          var p = arr[sel], xy = pos(p, sel), src = esc(imgSrc(p)), op = xy[0] + '% ' + xy[1] + '%';
+          box.innerHTML = (arr.length > 1 ? '<div class="focus__pick" role="group" aria-label="Choose a photo to frame">' + arr.map(function (q, i) { return '<button type="button" class="focus__thumb' + (i === sel ? ' is-on' : '') + '" data-sel="' + i + '" aria-pressed="' + (i === sel) + '"><img alt="" src="' + esc(imgSrc(q)) + '" style="object-position:' + pos(q, i).join('% ') + '%"><span>' + (i ? 'Photo ' + (i + 1) : 'Main') + '</span></button>'; }).join('') + '</div>' : '') +
+            '<div class="focus__full" data-pick title="Tap the dog\'s face"><img alt="" src="' + src + '" draggable="false"><span class="focus__dot" style="left:' + xy[0] + '%;top:' + xy[1] + '%"></span></div>' +
+            '<div class="focus__side">' + (sel === 0 ? '<span class="focus__cap">How the card looks</span><div class="focus__card"><img alt="" src="' + src + '" style="object-position:' + op + '"><span class="focus__ribbon">NEW THIS WEEK</span></div>' : '') +
+            '<span class="focus__cap">On the pup\'s page</span><div class="focus__sq"><img alt="" src="' + src + '" style="object-position:' + op + '"></div>' +
+            '<button type="button" class="btn btn--blue btn--sm" data-crop>✂️ Crop &amp; zoom</button><button type="button" class="btn btn--ghost btn--sm" data-reset>Center it again</button></div>';
+          $$('[data-sel]', box).forEach(function (b) { b.onclick = function () { sel = +b.getAttribute('data-sel'); draw(); }; });
+          $('[data-crop]', box).onclick = function () {
+            var slot = document.createElement('div'); slot.className = 'crop-slot'; $('[data-pick]', box).replaceWith(slot); $('.focus__side', box).hidden = true;
+            cropper(slot, imgSrc(p), function (dataUrl) {
+              var name = key(p).replace(/^upload:\d+:/, '').replace(/\.[a-z]+$/i, '') + '-crop.jpg';
+              var id = addUpload(dataUrl, name), all = get(data, srcK) || [];
+              var j = all.findIndex(function (q) { return (typeof q === 'string' ? q : q && q.image) === p; });
+              if (j > -1) all[j] = id; set(data, srcK, all); save(p, sel, ''); dirty = true;
+              if (imagesRedraw) imagesRedraw(); draw();
+            }, draw);
+          };
           var pick = $('[data-pick]', box), dragging = false;
           function setFrom(e) {
             var r = $('img', pick).getBoundingClientRect();
             var x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)));
             var y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)));
-            set(data, k, x + '% ' + y + '%'); dirty = true;
+            var v = x + '% ' + y + '%'; save(p, sel, v);
             $('.focus__dot', box).style.left = x + '%'; $('.focus__dot', box).style.top = y + '%';
-            $('.focus__card img', box).style.objectPosition = x + '% ' + y + '%';
+            $$('.focus__card img, .focus__sq img, .focus__thumb.is-on img', box).forEach(function (im) { im.style.objectPosition = v; });
           }
           pick.onpointerdown = function (e) { dragging = true; try { pick.setPointerCapture(e.pointerId); } catch (er) {} setFrom(e); };
           pick.onpointermove = function (e) { if (dragging) setFrom(e); };
           pick.onpointerup = pick.onpointercancel = function () { dragging = false; };
-          $('[data-reset]', box).onclick = function () { set(data, k, ''); dirty = true; draw(); };
+          $('[data-reset]', box).onclick = function () { save(p, sel, ''); draw(); };
         }
         focusRedraw = draw;
         draw();
@@ -740,6 +792,7 @@
         draw();
       });
       // images
+      var imagesRedraw = null;
       $$('[data-imgs]').forEach(function (box) {
         var k = box.getAttribute('data-imgs'), multi = box.getAttribute('data-multi') === 'true';
         function val() { var v = get(data, k); return multi ? (v || []).map(function (x) { return typeof x === 'string' ? x : x && x.image; }).filter(Boolean) : (v ? [v] : []); }
@@ -753,6 +806,7 @@
           $$('[data-x]', box).forEach(function (b) { b.onclick = function () { arr.splice(+b.getAttribute('data-x'), 1); put(arr); }; });
           $$('[data-l]', box).forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-l'); arr.splice(i - 1, 0, arr.splice(i, 1)[0]); put(arr); }; });
           $$('[data-r]', box).forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-r'); arr.splice(i + 1, 0, arr.splice(i, 1)[0]); put(arr); }; });
+          if (k === 'photos') imagesRedraw = draw;
           var inp = $('input[type=file]', box);
           inp.onchange = function () {
             var files = Array.prototype.slice.call(inp.files || []);
@@ -892,7 +946,7 @@
     var d = s.dog, p = s.submitter, photos = '';
     for (var i = 0; i < s.photoCount; i++) photos += '<figure data-i="' + i + '"' + (i === 0 ? ' class="main"' : '') + '><img alt="Photo ' + (i + 1) + '" data-ph="' + s.id + '/' + i + '"><figcaption>' + (i ? i + 1 : 'Main') + '</figcaption></figure>';
     var social = String(p.social || '').replace(/^@/, '');
-    return '<article class="card" id="s-' + s.id + '"><div class="sub"><div><div class="photos" data-photos>' + (photos || '<p class="hint">Photos removed.</p>') + '</div>' + (s.status === 'pending' && s.photoCount > 1 ? '<p class="hint">Tap a photo to make it the main one.</p>' : '') + '</div><div>' +
+    return '<article class="card" id="s-' + s.id + '"><div class="sub"><div><div class="photos" data-photos>' + (photos || '<p class="hint">Photos removed.</p>') + '</div>' + (s.status === 'pending' && s.photoCount > 1 ? '<p class="hint">Tap a photo to make it the main one.</p>' : '') + (s.status === 'pending' && s.photoCount ? '<div class="sub-frame"><span class="lbl">Frame the photos</span><p class="hint">Pick a photo, then tap the dog\'s face. The previews show exactly how it will look on the website.</p><div class="focusbox" data-subframe></div></div>' : '') + '</div><div>' +
       '<p><span class="pill ' + (s.status === 'approved' ? 'ok' : s.status === 'rejected' ? 'bad' : 'warn') + '">' + s.status + '</span><span class="pill">' + esc(SLOC[d.locationType] || d.locationType) + '</span><span class="pill">' + esc(d.needs === 'both' ? 'Adopt or foster' : d.needs === 'foster' ? 'Needs foster' : 'Needs adopter') + '</span></p>' +
       '<h2>' + esc(d.name) + '</h2><p class="hint">Submitted ' + esc(new Date(s.createdAt).toLocaleString()) + '</p>' +
       '<dl class="facts"><dt>Breed</dt><dd>' + esc(d.breed) + '</dd><dt>Age</dt><dd>' + esc(d.age) + '</dd><dt>Sex</dt><dd>' + esc(d.sex) + '</dd><dt>Spayed/neutered</dt><dd>' + SYN[d.fixed] + '</dd><dt>Vaccines</dt><dd>' + SYN[d.vaccinated] + '</dd><dt>Microchip</dt><dd>' + SYN[d.microchipped] + '</dd><dt>Heartworm neg.</dt><dd>' + SYN[d.heartworm] + '</dd>' +
@@ -932,20 +986,54 @@
     var el = document.getElementById('s-' + s.id); if (!el) return;
     $$('img[data-ph]', el).forEach(function (img) {
       var k = img.getAttribute('data-ph'); if (photoUrls[k]) { img.src = photoUrls[k]; return; }
-      api('/admin/photo/' + k).then(function (b) { photoUrls[k] = URL.createObjectURL(b); img.src = photoUrls[k]; }).catch(function () {});
+      api('/admin/photo/' + k).then(function (b) { photoUrls[k] = URL.createObjectURL(b); img.src = photoUrls[k]; drawFrame(); }).catch(function () {});
     });
     var order = []; for (var i = 0; i < s.photoCount; i++) order.push(i);
+    // framing each photo before approving (Dec. 5, 2026): frames[original photo number] = "x% y%"
+    var frames = {}, crops = {}, fsel = 0, fbox = $('[data-subframe]', el);
+    // a cropped photo replaces the original everywhere in this card (and is what gets published)
+    function showCrop(i) { var im = $('figure[data-i="' + i + '"] img', el); if (im) im.src = crops[i] || photoUrls[s.id + '/' + i] || ''; }
+    function drawFrame() {
+      if (!fbox) return;
+      var src = function (i) { return crops[i] || photoUrls[s.id + '/' + i] || ''; };
+      if (fsel >= order.length) fsel = 0;
+      var cur = order[fsel], xy = (frames[cur] || '50% 50%').split(' ').map(parseFloat), op = xy[0] + '% ' + xy[1] + '%';
+      if (!src(cur)) { fbox.innerHTML = '<p class="hint">Loading the photos…</p>'; return; }
+      fbox.innerHTML = (order.length > 1 ? '<div class="focus__pick" role="group" aria-label="Choose a photo to frame">' + order.map(function (i, n) { return '<button type="button" class="focus__thumb' + (n === fsel ? ' is-on' : '') + '" data-fsel="' + n + '" aria-pressed="' + (n === fsel) + '"><img alt="" src="' + esc(src(i)) + '" style="object-position:' + (frames[i] || '50% 50%') + '"><span>' + (n ? 'Photo ' + (n + 1) : 'Main') + '</span></button>'; }).join('') + '</div>' : '') +
+        '<div class="focus__full" data-pick title="Tap the dog\'s face"><img alt="" src="' + esc(src(cur)) + '" draggable="false"><span class="focus__dot" style="left:' + xy[0] + '%;top:' + xy[1] + '%"></span></div>' +
+        '<div class="focus__side">' + (fsel === 0 ? '<span class="focus__cap">How the card looks</span><div class="focus__card"><img alt="" src="' + esc(src(cur)) + '" style="object-position:' + op + '"><span class="focus__ribbon">NEW THIS WEEK</span></div>' : '') +
+        '<span class="focus__cap">On the pup\'s page</span><div class="focus__sq"><img alt="" src="' + esc(src(cur)) + '" style="object-position:' + op + '"></div>' +
+        '<button type="button" class="btn btn--blue btn--sm" data-fcrop>✂️ Crop &amp; zoom</button><button type="button" class="btn btn--ghost btn--sm" data-freset>' + (crops[cur] ? 'Undo the crop' : 'Center it again') + '</button></div>';
+      $$('[data-fsel]', fbox).forEach(function (b) { b.onclick = function () { fsel = +b.getAttribute('data-fsel'); drawFrame(); }; });
+      var pick = $('[data-pick]', fbox), dragging = false;
+      function setFrom(e) {
+        var r = $('img', pick).getBoundingClientRect();
+        var x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100))), y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)));
+        frames[cur] = x + '% ' + y + '%';
+        $('.focus__dot', fbox).style.left = x + '%'; $('.focus__dot', fbox).style.top = y + '%';
+        $$('.focus__card img, .focus__sq img, .focus__thumb.is-on img', fbox).forEach(function (im) { im.style.objectPosition = frames[cur]; });
+      }
+      pick.onpointerdown = function (e) { dragging = true; try { pick.setPointerCapture(e.pointerId); } catch (er) {} setFrom(e); };
+      pick.onpointermove = function (e) { if (dragging) setFrom(e); };
+      pick.onpointerup = pick.onpointercancel = function () { dragging = false; };
+      $('[data-freset]', fbox).onclick = function () { if (crops[cur]) { delete crops[cur]; showCrop(cur); } delete frames[cur]; drawFrame(); };
+      $('[data-fcrop]', fbox).onclick = function () {
+        var slot = document.createElement('div'); slot.className = 'crop-slot'; $('[data-pick]', fbox).replaceWith(slot); $('.focus__side', fbox).hidden = true;
+        cropper(slot, photoUrls[s.id + '/' + cur], function (dataUrl) { crops[cur] = dataUrl; delete frames[cur]; showCrop(cur); drawFrame(); }, drawFrame);
+      };
+    }
+    drawFrame();
     var box = $('[data-photos]', el);
     if (s.status === 'pending') $$('figure', el).forEach(function (f) {
-      f.onclick = function () { var i = +f.getAttribute('data-i'); order = [i].concat(order.filter(function (x) { return x !== i; })); order.forEach(function (x, n) { var fig = $('figure[data-i="' + x + '"]', box); box.appendChild(fig); fig.classList.toggle('main', n === 0); $('figcaption', fig).textContent = n ? n + 1 : 'Main'; }); };
+      f.onclick = function () { var i = +f.getAttribute('data-i'); order = [i].concat(order.filter(function (x) { return x !== i; })); order.forEach(function (x, n) { var fig = $('figure[data-i="' + x + '"]', box); box.appendChild(fig); fig.classList.toggle('main', n === 0); $('figcaption', fig).textContent = n ? n + 1 : 'Main'; }); fsel = 0; drawFrame(); };
     });
     var msg = $('[data-msg]', el), ap = $('[data-approve]', el), rj = $('[data-reject]', el), dl = $('[data-delete]', el);
     if (ap) ap.onclick = function () {
       ap.disabled = rj.disabled = true; msg.className = 'msg'; msg.textContent = 'Making the Instagram Story images…';
       var nm = $('#n-' + s.id).value;
-      storyImages(s, nm, photoUrls[s.id + '/' + order[0]]).then(function (stories) {
+      storyImages(s, nm, crops[order[0]] || photoUrls[s.id + '/' + order[0]]).then(function (stories) {
         msg.textContent = 'Publishing…';
-        return api('/admin/approve/' + s.id, { method: 'POST', json: { name: nm, tagline: $('#t-' + s.id).value, story: $('#b-' + s.id).value, urgent: $('#u-' + s.id).checked, photoOrder: order, stories: stories } });
+        return api('/admin/approve/' + s.id, { method: 'POST', json: { name: nm, tagline: $('#t-' + s.id).value, story: $('#b-' + s.id).value, urgent: $('#u-' + s.id).checked, photoOrder: order, photoFrames: frames, photoCrops: crops, stories: stories } });
       })
         .then(function () { delete S.cache.pawsome; toast('Approved! It will be on Pawsome Pooches in about 2 minutes, while the website rebuilds.'); submissions(tab); })
         .catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; ap.disabled = rj.disabled = false; });

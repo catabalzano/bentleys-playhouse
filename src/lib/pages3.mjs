@@ -45,7 +45,7 @@ export function ppCard(d, { headingLevel = 'h3' } = {}) {
   const ribbon = d.status === 'adopted' ? `<span class="pp-stamp">Adopted!</span>` : d.status === 'pending' ? `<span class="pp-ribbon pp-ribbon--pending">Adoption pending</span>` : d.urgent ? `<span class="pp-ribbon pp-ribbon--urgent">Urgent</span>` : d.isNew ? `<span class="pp-ribbon">New this week</span>` : '';
   return `<article class="pp-card${d.status === 'adopted' ? ' pp-card--adopted' : ''}" data-pp-card data-loc="${d.loc.group}" data-needs="${esc(d.needs || 'adoption')}" data-size="${esc((d.size || '').toLowerCase())}" data-good="${Object.entries(d.good).filter(([, v]) => v === 'yes').map(([k]) => k).join(' ')}">
     <a class="pp-card__link" href="${href(route(d))}" data-pp-open="${esc(d.slug)}">
-      <span class="pp-card__photo">${photo ? `<img src="${img(photo)}" alt="${esc(d.photoAlt || d.name)}" loading="lazy"${/^\d{1,3}% \d{1,3}%$/.test(String(d.photoFocus || '')) ? ` style="object-position:${d.photoFocus}"` : ''}>` : `<span class="pp-card__nophoto">${paw()}</span>`}${ribbon}${d.photos.length > 1 ? `<span class="pp-card__count">${icon('image', { size: 15 })}${d.photos.length} photos</span>` : ''}</span>
+      <span class="pp-card__photo">${photo ? `<img src="${img(photo)}" alt="${esc(d.photoAlt || d.name)}" loading="lazy"${frameOf(d, photo, d.photos.indexOf(photo)) ? ` style="object-position:${frameOf(d, photo, d.photos.indexOf(photo))}"` : ''}>` : `<span class="pp-card__nophoto">${paw()}</span>`}${ribbon}${d.photos.length > 1 ? `<span class="pp-card__count">${icon('image', { size: 15 })}${d.photos.length} photos</span>` : ''}</span>
       <span class="pp-card__body">
         <${H} class="pp-card__name">${esc(d.name)}</${H}>
         <span class="pp-card__facts">${facts(d)}</span>
@@ -151,8 +151,11 @@ const storyData = (d) => JSON.stringify({ slug: d.slug, name: d.name, age: d.age
   where: d.loc.type === 'rescue' && d.loc.name ? d.loc.name : d.loc.name || d.loc.meta.long || d.loc.meta.label, city: d.loc.city || '',
   fixed: yn(d.fixed), vaccinated: yn(d.vaccinated), microchipped: yn(d.microchipped), good: d.good,
   photo: img(d.sharePhoto || d.photos[0] || ''), loc: d.loc.type, ig: (() => { const v = (d.contact && d.contact.instagram) || ''; const m = /instagram\.com\/([\w.]+)/i.exec(v); const h = m ? m[1] : v.replace(/^@/, ''); return h && h !== 'bentleysplayhouse' ? '@' + h : ''; })(), focus: /^\d{1,3}% \d{1,3}%$/.test(String(d.photoFocus || '')) ? d.photoFocus : '', logo: asset('img/logo-badge.png') });
-const focusOk = (d) => /^\d{1,3}% \d{1,3}%$/.test(String(d.photoFocus || ''));
-const focusStyle = (d) => (focusOk(d) ? ` style="object-position:${d.photoFocus}"` : '');
+// framing: photoFrames { "file.jpg": "x% y%" } for any photo (Dec. 5, 2026); photoFocus is the main photo's (older listings)
+const FOK = (v) => /^\d{1,3}% \d{1,3}%$/.test(String(v || ''));
+export const frameOf = (d, p, i = 0) => { const f = d.photoFrames && typeof d.photoFrames === 'object' ? d.photoFrames[String(p || '').split('?')[0].split('/').pop()] : ''; return FOK(f) ? f : i === 0 && FOK(d.photoFocus) ? d.photoFocus : ''; };
+const focusOk = (d) => !!frameOf(d, d.photos[0], 0);
+const focusStyle = (d) => (focusOk(d) ? ` style="object-position:${frameOf(d, d.photos[0], 0)}"` : '');
 const HEALTH = [['fixed', 'Spayed or neutered'], ['vaccinated', 'Vaccines up to date'], ['microchipped', 'Microchipped'], ['heartworm', 'Heartworm negative']];
 
 export function ppDetail(d, { headingLevel = 'h2', standalone = false } = {}) {
@@ -165,7 +168,7 @@ export function ppDetail(d, { headingLevel = 'h2', standalone = false } = {}) {
   <div class="pp-detail__media" data-pp-gallery>
     <div class="pp-detail__main">${d.photos[0] ? `<img src="${img(d.photos[0])}" alt="${esc(d.photoAlt || d.name)}" data-pp-main${focusStyle(d)}>` : `<span class="pp-card__nophoto">${paw()}</span>`}${d.photos.length > 1 ? `<button type="button" class="pp-gal-btn pp-gal-btn--prev" data-pp-step="-1" aria-label="Previous photo">${icon('arrow', { size: 22 })}</button><button type="button" class="pp-gal-btn pp-gal-btn--next" data-pp-step="1" aria-label="Next photo">${icon('arrow', { size: 22 })}</button><span class="pp-gal-count" aria-live="polite"><span data-pp-n>1</span> / ${d.photos.length}</span>` : ''}</div>
     ${d.photos.length > 1 ? `<p class="pp-gal-hint">${icon('image', { size: 16 })} ${d.photos.length} photos. Use the arrows or tap a photo below to see more.</p>` : ''}
-    ${d.photos.length > 1 ? `<div class="pp-thumbs" role="group" aria-label="More photos of ${esc(d.name)}">${d.photos.map((p, i) => `<button type="button" class="pp-thumb" data-src="${img(p)}"${i === 0 && focusOk(d) ? ` data-focus="${d.photoFocus}"` : ''} aria-pressed="${i === 0}"><img src="${img(p)}" alt="Photo ${i + 1} of ${esc(d.name)}" loading="lazy"></button>`).join('')}</div>` : ''}
+    ${d.photos.length > 1 ? `<div class="pp-thumbs" role="group" aria-label="More photos of ${esc(d.name)}">${d.photos.map((p, i) => `<button type="button" class="pp-thumb" data-src="${img(p)}"${frameOf(d, p, i) ? ` data-focus="${frameOf(d, p, i)}"` : ''} aria-pressed="${i === 0}"><img src="${img(p)}" alt="Photo ${i + 1} of ${esc(d.name)}" loading="lazy"${frameOf(d, p, i) ? ` style="object-position:${frameOf(d, p, i)}"` : ''}></button>`).join('')}</div>` : ''}
     ${d.video ? `<div class="pp-video"><p class="pp-video__h">Watch ${esc(d.name)}</p><video src="${img(videoSrc(d.video))}" controls playsinline preload="metadata"${d.photos[0] ? ` poster="${img(d.photos[0])}"` : ''} aria-label="Video of ${esc(d.name)}"></video></div>` : ''}
   </div>
   <div class="pp-detail__info">

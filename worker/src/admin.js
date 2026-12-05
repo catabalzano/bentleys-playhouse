@@ -492,7 +492,7 @@ export async function handleContent(req, env, url) {
       changes.push({ path: repoPath, base64: String(u.base64).replace(/^data:[^,]+,/, '') });
       map[u.id] = '/' + repoPath.replace(/^src\//, '');
     }
-    const swap = (v) => (typeof v === 'string' && map[v] ? map[v] : Array.isArray(v) ? v.map(swap) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)])) : v);
+    const swap = (v) => (typeof v === 'string' && map[v] ? map[v] : Array.isArray(v) ? v.map(swap) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [map[k] ? map[k].split('/').pop() : k, swap(x)])) : v);
     const finalData = swap(data);
     if (b.isNew && (await readFile(env, token, path)) != null) throw fail('Something with this name already exists. Please choose a slightly different name.', 409);
     changes.push({ path, content: col.format === 'json' ? JSON.stringify(finalData, null, 2) + '\n' : stringifyMd(finalData, b.body) });
