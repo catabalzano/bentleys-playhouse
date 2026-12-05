@@ -21,6 +21,7 @@ import * as P3 from './lib/pages3.mjs';
 import * as PS from './lib/pawsome-submit.mjs';
 import { renderShare } from './lib/covers.mjs';
 import { prepEvents, eventsPage, eventsAddPage } from './lib/events.mjs';
+import * as NEWS from './lib/news.mjs';
 import { parse as parseCSV } from 'csv-parse/sync';
 
 const args = process.argv.slice(2);
@@ -178,8 +179,14 @@ emit('terms/', { title: 'Terms of Use', description: 'The ground rules for using
 emit('cookies/', { title: 'Cookie Policy', description: 'Which cookies and browser storage the Bentley\'s Playhouse website uses, and how to change your choice.', body: () => P.cookies() });
 emit('404.html', { title: 'Page not found', description: 'Page not found.', noindex: true, body: () => P.notFound() });
 
+// The Playhouse Post (news): only published stories go on the live site; drafts stay out (preview builds show them, labeled)
+const news = NEWS.loadNews();
+for (const [r, o] of NEWS.newsRoutes(news, events)) emit(r, o);
 // assets
 fs.cpSync(path.join(ROOT, 'src/assets'), path.join(OUT, 'assets'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'news'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'news/stories.json'), NEWS.storiesJson(news));
+await NEWS.makeNewsSizes(OUT);
 // pup videos: convert to a light .mp4 (H.264, max 720p) that plays on every phone, when ffmpeg is available
 if (globalThis.BP_FFMPEG) {
   const vdir = path.join(OUT, 'assets/img/pawsome');

@@ -7,6 +7,7 @@ const NAV = [
   ['nav.adopt', 'adopt-foster/'],
   ['nav.resources', 'resources/'],
   ['nav.events', 'events/'],
+  ['nav.news', 'news/'],
   ['nav.story', 'our-story/'],
   ['nav.involved', 'get-involved/'],
 ];
@@ -150,7 +151,7 @@ function langAlternates() {
   const b = ctx.site.siteUrl;
   return `\n<link rel="alternate" hreflang="en" href="${esc(b + '/' + ctx.route)}">\n<link rel="alternate" hreflang="es" href="${esc(b + '/es/' + ctx.route)}">\n<link rel="alternate" hreflang="x-default" href="${esc(b + '/' + ctx.route)}">`;
 }
-export function page({ title, seoTitle, description, body, home = false, bodyClass = '', noindex = false, scripts = [], ogImage = 'img/og-image.png', ogType = 'website', modified }) {
+export function page({ title, seoTitle, description, body, home = false, bodyClass = '', noindex = false, scripts = [], styles = [], ogImage = 'img/og-image.png', ogType = 'website', modified }) {
   const s = ctx.site;
   // Search results show about 60 characters: drop the site-name suffix when it would push the title past that.
   const baseTitle = seoTitle || title;
@@ -184,7 +185,7 @@ ${robots}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..600&family=Fredoka:wght@400..700&family=Caveat:wght@600;700&display=swap">
-<link rel="stylesheet" href="${asset('css/site.css')}">${structuredData({ home, title, description, canonical, ogType, modified, noindex })}${analyticsTag()}`;
+<link rel="stylesheet" href="${asset('css/site.css')}">${styles.map((h) => `\n<link rel="stylesheet" href="${asset(h)}">`).join('')}${structuredData({ home, title, description, canonical, ogType, modified, noindex })}${analyticsTag()}`;
   const bodyInner = `
 ${header({ home })}
 <main id="main" tabindex="-1">

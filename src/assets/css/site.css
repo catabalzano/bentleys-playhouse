@@ -1495,8 +1495,8 @@ fieldset.field { align-content: start; }
 /* Our Story article: one centered column, text stays left-aligned */
 .story > * { margin-inline: auto; }
 .story > .story-sec--stories { max-width: none; }
-/* keep the desktop menu (with Home) on one line on smaller laptops */
-@media (min-width: 1081px) and (max-width: 1240px) {
+/* keep the desktop menu (with Home and News) on one line on smaller laptops */
+@media (min-width: 1081px) and (max-width: 1440px) {
   .nav { gap: .5rem; }
   .nav__list { flex-wrap: nowrap; gap: 0; }
   .nav__link { padding: .5rem .6rem; font-size: .92rem; white-space: nowrap; }

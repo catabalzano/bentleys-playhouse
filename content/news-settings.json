@@ -1,0 +1,24 @@
+{
+  "name": "The Playhouse Post",
+  "tagline": "News for Animal Lovers",
+  "region": "Miami-Dade · Broward · Palm Beach",
+  "description": "Verified news about animals in Miami-Dade, Broward and Palm Beach, from Bentley's Playhouse.",
+  "sections": [
+    {
+      "id": "community",
+      "label": "Community"
+    }
+  ],
+  "standards": [
+    "Every story is reported and verified before it runs, with records, statements and the sources involved.",
+    "Before we publish, we give the people and organizations in a story a chance to respond.",
+    "We always credit our sources and link to the original documents when possible.",
+    "We correct errors promptly and add a note to the story explaining what changed."
+  ],
+  "pawrty": {
+    "store": "Pet Supermarket, Zoo Miami",
+    "address": "12155 SW 152nd St., Miami",
+    "hours": "10 a.m. to 4 p.m.",
+    "match": "Pet Supermarket"
+  }
+}
