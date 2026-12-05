@@ -260,3 +260,20 @@ export function messageReceived(env, { firstName, pup, message, kind }) {
   const text = plain([`Hi ${firstName || 'there'},`, '', `Thank you for reaching out${P ? ' about ' + P.name : ''}! We got your message, and someone from Bentley's Playhouse will get back to you within 24 to 48 hours.`, ...(P ? ['', `${P.name}: ${P.url}`] : []), ...(whereText.length ? ['', ...whereText] : []), ...(message ? ['', 'Your message:', message] : [])]);
   return { subject: P ? `We got your message about ${P.name}` : `We got your message`, html: layout(env, { pre: `Thanks for reaching out${P ? ' about ' + P.name : ''}. We'll get back to you within 24 to 48 hours.`, title, body }), text };
 }
+
+// ---------- Monthly check-in: "Is <pup> still looking for a home?" (to whoever listed the pup) ----------
+export function stillAvailableCheck(env, { name, url, firstName, adoptUrl, stillUrl, photo }) {
+  const title = `Is ${h(name)} Still Looking?`;
+  const body = [
+    p(`Hi ${h(firstName || 'there')},`),
+    p(`We're checking in on <strong>${h(name)}</strong>, who's on Pawsome Pooches. We keep the page up to date every month so people only reach out about pups who still need a home.`),
+    p(`<strong>Is ${h(name)} still available?</strong> Please tap one:`),
+    btn(`Yes, ${h(name)} Is Still Looking`, stillUrl),
+    btn(`${h(name)} Was Adopted!`, adoptUrl, { color: BLUE, ink: '#ffffff' }),
+    note(`Anything else changed, like new photos, a new foster or a different contact? Just reply to this email and we'll update ${h(name)}'s page.`),
+    p(`See ${h(name)}'s listing: <a href="${h(url)}" style="color:${DEEP}">${h(url.replace(/^https?:\/\//, ''))}</a>`, `color:${MUTED};font-size:15px`),
+    p(`Thank you for helping ${h(name)} find a home.`),
+  ].join('');
+  const text = plain([`Hi ${firstName || 'there'},`, '', `We're checking in on ${name}, who's on Pawsome Pooches. Is ${name} still available?`, '', `Yes, still looking: ${stillUrl}`, `${name} was adopted: ${adoptUrl}`, '', `Anything else changed? Just reply to this email.`, `Listing: ${url}`]);
+  return { subject: `Is ${name} still looking for a home?`, html: layout(env, { pre: `A quick monthly check-in so ${name}'s listing stays up to date.`, title, body, photo, photoAlt: name }), text };
+}

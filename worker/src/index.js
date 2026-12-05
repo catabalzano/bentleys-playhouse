@@ -1,7 +1,7 @@
 import { handleAuth, handleContent, sessionOk, githubToken } from './admin.js';
 import { receiveMessage, handleMessages } from './messages.js';
 import { translateMissing } from './translate.js';
-import { receiveInterest, markAdopted, queueApprovalEmail, sendQueuedEmails, sendTestEmails } from './pups.js';
+import { receiveInterest, markAdopted, queueApprovalEmail, sendQueuedEmails, sendTestEmails, monthlyCheckins, confirmStillAvailable } from './pups.js';
 import { sendMail, submissionReceived } from './mail.js';
 import { handleRescues, logRescueFromSubmission } from './rescues.js';
 import { handleCases } from './cases.js';
@@ -37,6 +37,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event.cron === '*/5 * * * *') ctx.waitUntil(sendQueuedEmails(env).catch((e) => console.log('mail queue', e && e.message)));
     else ctx.waitUntil(translateMissing(env, { limit: 60 }).catch((e) => console.log('translate', e && e.message)));
+    if (event.cron === '*/20 * * * *') ctx.waitUntil(monthlyCheckins(env).catch((e) => console.log('checkin', e && e.message)));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -56,6 +57,7 @@ export default {
       else if (url.pathname.startsWith('/api/contacts')) res = await handleContacts(req, env, url);
       else if (url.pathname === '/interest' && req.method === 'POST') res = await receiveInterest(req, env, ctx);
       else if (url.pathname === '/adopted' && req.method === 'POST') res = await markAdopted(req, env);
+      else if (url.pathname === '/still-available' && req.method === 'GET') res = await confirmStillAvailable(env, url);
       else if (url.pathname.startsWith('/api/messages')) res = await handleMessages(req, env, url);
       else if (url.pathname.startsWith('/api/rescues')) res = await handleRescues(req, env, url);
       else if (url.pathname.startsWith('/api/cases')) res = await handleCases(req, env, url);

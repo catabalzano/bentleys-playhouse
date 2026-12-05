@@ -5,8 +5,10 @@
 //  POST /adopted             public, with the private code from the "listing is live" email:
 //                             marks the pup adopted on the site and tells us in the admin inbox
 //  cron (every 5 minutes)    sends "your listing is live" emails once the new listing page is online
+//  GET /still-available      from the monthly check-in email: the lister confirms the pup is still looking
+//  cron (every 20 minutes)   once a month (first Monday, after 2 p.m. Miami time) emails every lister to ask if their pup is still available
 import { githubToken, commitFiles, parseMd, stringifyMd, sessionUser } from './admin.js';
-import { sendMail, pupsIndex, adoptToken, adoptLink, interestToAdopter, interestToRescue, listingApproved, submissionReceived } from './mail.js';
+import { sendMail, pupsIndex, adoptToken, adoptLink, interestToAdopter, interestToRescue, listingApproved, submissionReceived, stillAvailableCheck } from './mail.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const fail = (msg, status = 400) => Object.assign(new Error(msg), { publicMessage: msg, status });
@@ -174,4 +176,43 @@ export async function sendTestEmails(req, env) {
     sent.push(e.subject);
   }
   return json({ ok: true, to, sent });
+}
+
+// ---------- Monthly check-in (Cata, Dec. 5): ask everyone who listed a pup if it's still available ----------
+// Runs from the 20-minute cron; sends once per month, on the first Monday after 2 p.m. Miami time.
+// Pups without a form submission (no email on file) are skipped; Cata checks those in the weekly review.
+const workerUrl = (env) => (env.WORKER_URL || 'https://bentleys-playhouse-submissions.catabalzanoinc.workers.dev').replace(/\/$/, '');
+const stillLink = async (env, slug, name) => `${workerUrl(env)}/still-available?pup=${encodeURIComponent(slug)}&name=${encodeURIComponent(name)}&code=${await adoptToken(env, slug)}`;
+export async function monthlyCheckins(env, { force = false } = {}) {
+  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+  const month = `${p.year}-${p.month}`;
+  if (!force && !(p.weekday === 'Mon' && +p.day <= 7 && +p.hour >= 14)) return { skipped: 'not the first Monday after 2 p.m.' };
+  if (await env.SUBMISSIONS.get(`checkin:${month}`)) return { skipped: 'already sent this month' };
+  if (!env.RESEND_API_KEY) return { skipped: 'email not switched on' };
+  const pups = await pupsIndex(env);
+  const sent = [], skipped = [];
+  for (const [slug, pup] of Object.entries(pups)) {
+    if (pup.status === 'adopted') continue;
+    const lister = await listerEmails(env, pup.submissionId);
+    if (!lister.emails.length) { skipped.push(pup.name); continue; }
+    const e = stillAvailableCheck(env, { name: pup.name, url: pup.url, firstName: lister.firstName, adoptUrl: await adoptLink(env, slug, pup.name), stillUrl: await stillLink(env, slug, pup.name), photo: pup.photo });
+    const r = await sendMail(env, { to: lister.emails[0], cc: lister.emails.slice(1), subject: e.subject, html: e.html, text: e.text, tag: 'monthly-checkin' });
+    if (r && r.error) { skipped.push(pup.name + ' (email failed)'); continue; }
+    sent.push(pup.name);
+  }
+  await env.SUBMISSIONS.put(`checkin:${month}`, JSON.stringify({ at: new Date().toISOString(), sent, skipped }));
+  // a note in the admin inbox so Cata sees who was asked and who has no email on file
+  const note = { id: newId(), form: 'checkin', createdAt: new Date().toISOString(), read: false, name: 'Monthly check-in', topic: `Monthly check-in sent for ${sent.length} pup${sent.length === 1 ? '' : 's'}`, message: `Asked the people who listed these pups if they're still available: ${sent.join(', ') || 'none'}.${skipped.length ? ` No email on file (check these yourself): ${skipped.join(', ')}.` : ''}` };
+  await env.SUBMISSIONS.put(`msg:${note.id}`, JSON.stringify(note));
+  return { sent, skipped };
+}
+export async function confirmStillAvailable(env, url) {
+  const slug = clean(url.searchParams.get('pup'), 90), name = clean(url.searchParams.get('name'), 80) || slug;
+  const page = (title, msg) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head><body style="margin:0;background:#FFF8F0;font-family:Figtree,Segoe UI,Helvetica,Arial,sans-serif;color:#1F1D2B"><main style="max-width:520px;margin:12vh auto;padding:32px 28px;background:#fff;border-radius:20px;box-shadow:6px 6px 0 #FFD36B;text-align:center"><h1 style="font-family:Fredoka,Arial Rounded MT Bold,Arial,sans-serif;font-size:28px;margin:0 0 12px">${title}</h1><p style="font-size:17px;line-height:1.6;margin:0 0 22px">${msg}</p><a href="${site(env)}/pawsome-pooches/${encodeURIComponent(slug)}/" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#FF914D;color:#1F1D2B;font-weight:700;text-decoration:none">See the listing</a></main></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (!/^[a-z0-9][a-z0-9-]{0,89}$/.test(slug) || clean(url.searchParams.get('code'), 64) !== await adoptToken(env, slug)) return page('That link looks incomplete', 'Please use the button in your email, or just reply to it and we\'ll take care of it.');
+  const safe = name.replace(/[<>&"]/g, '');
+  await env.SUBMISSIONS.put(`still:${slug}`, new Date().toISOString());
+  const note = { id: newId(), form: 'still', createdAt: new Date().toISOString(), read: false, name: safe, topic: `${safe} is still looking`, pup: slug, pupName: safe, pupUrl: `${site(env)}/pawsome-pooches/${slug}/`, message: `The person who listed ${safe} confirmed they're still available (monthly check-in).` };
+  await env.SUBMISSIONS.put(`msg:${note.id}`, JSON.stringify(note));
+  return page(`Thank You!`, `We'll keep <strong>${safe}</strong> on Pawsome Pooches. When ${safe} finds a home, tap the "Adopted" button in your email so we can celebrate.`);
 }

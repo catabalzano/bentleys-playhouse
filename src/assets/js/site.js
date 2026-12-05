@@ -513,3 +513,18 @@ var T = window.BP_T || function (s) { return s; };
     e.preventDefault(); open(openers.filter(function (b) { return b.offsetParent; })[0]);
   });
 })();
+
+/* Pawsome Pooches: "week of" shows the Monday of the current week (Miami time), in English or Spanish */
+(function () {
+  var els = document.querySelectorAll('[data-pp-week]');
+  if (!els.length) return;
+  var p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  var back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.weekday] || 0;
+  var d = new Date(+p.year, +p.month - 1, +p.day - back, 12);
+  var es = (document.documentElement.lang || '').slice(0, 2) === 'es';
+  var AP = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  var ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var text = es ? d.getDate() + ' de ' + ES[d.getMonth()] + ' de ' + d.getFullYear() : AP[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  for (var i = 0; i < els.length; i++) els[i].textContent = text;
+})();

@@ -197,18 +197,26 @@ export function ppDetail(d, { headingLevel = 'h2', standalone = false } = {}) {
 </div>`;
 }
 
+// "Week of" is always the Monday of the current week in Miami (the reader's browser keeps it current between rebuilds),
+// not the date a pup was added: the old label froze on the newest pup's date (Cata, Dec. 5)
+function thisMonday() {
+  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+  const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.weekday] || 0;
+  const d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day - back));
+  return d.toISOString().slice(0, 10);
+}
 // ---------- homepage section ----------
 export function pawsomeHome(pooches) {
   const live = pooches.filter((d) => d.status !== 'adopted');
   const adopted = pooches.filter((d) => d.status === 'adopted').length;
-  const week = live.map((d) => d.featuredWeek).filter(Boolean).sort().pop();
+  const week = thisMonday();
   return `
 <section class="pawsome" aria-labelledby="pawsome-h" data-reveal="panel">
   ${sparkles()}
   <div class="wrap">
     <div class="pawsome__head" data-reveal style="--d:.3s">
       <div>
-        <p class="pawsome__kicker">${paw()} Community spotlight ${week ? `· week of ${esc(fmtDate(week))}` : ''}</p>
+        <p class="pawsome__kicker">${paw()} Community spotlight · week of <span data-pp-week="${week}">${esc(fmtDate(week))}</span></p>
         <h2 id="pawsome-h" class="pawsome__title">Pawsome <span>Pooches</span></h2>
         <p class="pawsome__lede">Every week we spotlight dogs in our community who need a home: at Miami-Dade Animal Services, the Broward shelter, local rescues and families who need to rehome safely. Tap a pup to meet them.</p>
       </div>
@@ -238,14 +246,14 @@ const dialogShell = () => `<dialog class="pp-dialog" data-pp-dialog aria-labelle
 export function pawsomePage(pooches) {
   const live = pooches.filter((d) => d.status !== 'adopted');
   const adopted = pooches.filter((d) => d.status === 'adopted').sort((a, b) => String(b.adoptedDate || '').localeCompare(String(a.adoptedDate || '')));
-  const week = live.map((d) => d.featuredWeek).filter(Boolean).sort().pop();
+  const week = thisMonday();
   const counts = Object.fromEntries(FILTER_GROUPS.map(([k]) => [k, k === 'all' ? live.length : live.filter((d) => d.loc.group === k).length]));
   return `
 <section class="page-head pawsome-head">
   ${sparkles()}
   <div class="wrap">
     ${breadcrumb([['Home', ''], ['Pawsome Pooches', '']])}
-    <p class="pawsome__kicker">${paw()} Updated weekly ${week ? `· week of ${esc(fmtDate(week))}` : ''}</p>
+    <p class="pawsome__kicker">${paw()} Updated weekly · week of <span data-pp-week="${week}">${esc(fmtDate(week))}</span></p>
     <h1 class="pawsome__title pawsome__title--page">Pawsome <span>Pooches</span></h1>
     <p class="page-lede">Every week we feature dogs who are ready for adoption or foster in our community: at Miami-Dade Animal Services in Doral and Medley, the Broward County shelter, local rescues doing the work every day and families who need to rehome safely.</p>
     <div class="pawsome__stats pawsome__stats--page">

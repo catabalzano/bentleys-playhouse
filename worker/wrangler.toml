@@ -8,6 +8,7 @@ workers_dev = true
 GITHUB_REPO = "catabalzano/bentleys-playhouse"
 GITHUB_BRANCH = "main"
 SITE_URL = "https://bentleysplayhouse.org"
+WORKER_URL = "https://bentleys-playhouse-submissions.catabalzanoinc.workers.dev"
 ALLOWED_ORIGINS = "https://bentleysplayhouse.org,https://www.bentleysplayhouse.org,http://localhost:8765"
 MAX_PER_HOUR = "6"
 NOTIFY_EMAIL = "hello@bentleysplayhouse.org"
