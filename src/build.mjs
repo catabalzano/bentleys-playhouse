@@ -292,6 +292,8 @@ if (ctx.mode === 'live') for (const d of ['receipts', 'statements']) for (const 
 fs.cpSync(path.join(ROOT, 'src/static'), OUT, { recursive: true });
 // press releases: a branded PDF and a photo ZIP for each one, and the shared renderer for the admin's Preview button
 fs.copyFileSync(path.join(ROOT, 'src/lib/press-render.mjs'), path.join(OUT, 'admin/press-render.mjs'));
+// The Playhouse Post: the same article renderer for the admin's Preview button
+for (const f of ['news-render.mjs', 'news-icons.mjs']) fs.copyFileSync(path.join(ROOT, 'src/lib', f), path.join(OUT, 'admin', f));
 for (const r of releases) {
   const dir = path.join(OUT, 'media', r.slug); fs.mkdirSync(dir, { recursive: true });
   try { await releasePdf(ROOT, r, { site: ctx.site, url: `${ctx.site.siteUrl.replace(/\/$/, '')}/media/${r.slug}/`, outFile: path.join(dir, `${r.slug}.pdf`) }); } catch (e) { console.log('Press PDF failed for', r.slug, e.message); }
@@ -302,7 +304,7 @@ for (const r of releases) {
   const fin = readJSON('finances/settings.json');
   const cats = [...fin.expenseCategories.map((c) => ({ value: c.id, label: 'Spending · ' + c.label })), ...fin.incomeCategories.map((c) => ({ value: c.id, label: 'Income · ' + c.label }))];
   fs.writeFileSync(path.join(OUT, 'build.json'), JSON.stringify({ t: Date.now() }));
-  fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.BP_ADMIN=${JSON.stringify({ api: (ctx.site.pawsome && ctx.site.pawsome.submitEndpoint) || '', categories: cats })};\n`);
+  fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.BP_ADMIN=${JSON.stringify({ api: (ctx.site.pawsome && ctx.site.pawsome.submitEndpoint) || '', categories: cats, news: { sections: news.settings.sections, standards: news.settings.standards, siteUrl: ctx.site.siteUrl.replace(/\/$/, '') } })};\n`);
   // cache-bust the admin's own files so browsers always load the newest version
   const ah = path.join(OUT, 'admin/index.html');
   const v = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(OUT, 'admin', f))).digest('hex').slice(0, 8);

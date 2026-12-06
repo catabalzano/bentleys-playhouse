@@ -294,3 +294,33 @@ dialog.modal::backdrop{background:rgba(31,29,43,.55);backdrop-filter:blur(3px)}
 .crop__zoom input{flex:1}
 .crop__btns{display:flex;gap:8px;flex-wrap:wrap}
 .focus__side .btn{margin-top:2px}
+/* The Playhouse Post story blocks (Dec. 2026) */
+.blocks{display:grid;gap:12px;margin-top:6px}
+.blk{border:1.5px solid var(--line,#E4E1F2);border-radius:14px;padding:10px 12px 12px;background:#fff;display:grid;gap:8px}
+.blk:focus-within{border-color:var(--blue,#2F45C8);box-shadow:0 0 0 3px rgba(47,69,200,.12)}
+.blk__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.blk__k{font:800 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.blk__btns{display:flex;gap:4px}
+.blk__btns button,.blk__tools button{min-width:32px;height:32px;border:1px solid var(--line,#E4E1F2);border-radius:9px;background:#fff;cursor:pointer;font-size:14px}
+.blk__btns button:hover,.blk__tools button:hover{background:#F3F1FC}
+.blk__tools{display:flex;gap:4px}
+.blk textarea{min-height:0;resize:vertical;font-size:16px;line-height:1.55}
+.blk--h2 input{font-size:22px;font-weight:800}.blk--h3 input{font-size:18px;font-weight:800}
+.blk--note textarea{font-style:italic}
+.blk--quote textarea{font-size:18px;border-left:4px solid var(--orange,#FF914D)}
+.blk__ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blk__ph img{width:160px;max-height:120px;object-fit:cover;border-radius:10px;display:block}
+.blk__two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.blk-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border:1.5px dashed #C9C3EA;border-radius:14px}
+.blk__insert .blk-add{border-style:solid;background:#F7F5FF}
+.chip-btn{border:1px solid var(--line,#E4E1F2);background:#fff;border-radius:999px;padding:6px 11px;font:700 13px/1.2 inherit;cursor:pointer}
+.chip-btn:hover{background:#F3F1FC;border-color:var(--blue,#2F45C8)}
+.focus__card--leadsrc{aspect-ratio:3/2}
+.focus__card--photo{width:160px;aspect-ratio:1;border-radius:50%}
+.blk__ed{min-height:84px;padding:10px 12px;border:1.5px solid var(--line,#E4E1F2);border-radius:10px;background:#fff;font-size:16px;line-height:1.6;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk__ed:focus{border-color:var(--blue,#2F45C8)}
+.blk__ed:empty::before{content:attr(data-ph);color:#9A97AE}
+.blk__ed a{color:var(--blue,#2F45C8);text-decoration:underline}
+.blk--note .blk__ed{font-style:italic;min-height:52px}
+.blk--quote .blk__ed{font-size:18px;border-left:4px solid var(--orange,#FF914D)}
+.blk__tools button{padding:0 9px;font-size:13px}

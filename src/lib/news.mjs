@@ -6,15 +6,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ctx, ROOT, CONTENT, esc, href, asset, fmtDate, logo, apTitle } from './core.mjs';
-import { ico, ART } from './news-icons.mjs';
+import { ico } from './news-icons.mjs';
+import { esc as _esc, inline, caption, blocksHtml as renderBlocks, standards as renderStandards, support as renderSupport, shareRail as renderShare, writerBox as renderWriter, socIcons, leadFigure } from './news-render.mjs';
+export { embedKind, tagSlug } from './news-render.mjs';
 
 // ---------- data ----------
 const readDir = (dir) => {
   const d = path.join(CONTENT, dir);
   if (!fs.existsSync(d)) return [];
-  return fs.readdirSync(d).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')));
+  return fs.readdirSync(d).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => ({ slug: f.replace(/\.json$/, ''), ...JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }));
 };
-export const tagSlug = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+import { tagSlug } from './news-render.mjs';
 const miamiToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
 /** Load everything. Live builds keep published stories whose date has arrived; preview builds also show drafts (labeled). */
@@ -43,6 +45,12 @@ function sized(src, kind) {
 const W = (src, w) => sized(src, 'w' + w);
 const SQ = (src, px, focus) => { const [x, y] = focusXY(focus); return sized(src, `sq${px}-${x}-${y}`); };
 const srcset = (src) => [400, 800, 1200, 1600, 2400].map((w) => `${W(src, w)} ${w}w`).join(', ');
+const R = { W, SQ, srcset, href: (r) => href(r), asset: (p) => asset(p), get siteUrl() { return ctx.site.siteUrl.replace(/\/$/, ''); } };
+const standards = (S, cls, id) => renderStandards(S.standards, cls, id);
+const support = (cls) => renderSupport(R, cls);
+const writerBox = (w) => renderWriter(w, R);
+const shareRail = (s) => renderShare(`${R.siteUrl}/${route(s)}`, s.title);
+const blocksHtml = (N, s) => renderBlocks(s.blocks, R, (slug) => { const t = N.stories.find((x) => x.slug === slug); return t && { title: t.title, sectionLabel: secOf(N.settings, t.section).label, url: href(route(t)), lead: t.lead }; });
 
 export async function makeNewsSizes(OUT) {
   if (!jobs.size) return;
@@ -76,24 +84,6 @@ const secLink = (S, s, cls = 'bp-sec') => { const sec = secOf(S, s.section); ret
 const draftChip = (s, long = false) => (s.draft ? `<span class="bp-draft">${long ? 'Draft · not on the live site' : 'Draft'}</span>` : '');
 const byName = (N, s) => esc((N.writers[s.writer] || {}).name || "Bentley's Playhouse");
 const first = (name) => String(name).split(' ')[0];
-const SOC = [['instagram', 'Instagram'], ['threads', 'Threads'], ['tiktok', 'TikTok'], ['website', 'Website']];
-const handle = (k, u) => (k === 'website' ? String(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '@' + String(u).replace(/\/$/, '').split('/').pop().replace(/^@/, ''));
-function socIcons(w, cls) {
-  const s = w.social || {};
-  const links = SOC.filter(([k]) => s[k]).map(([k, l]) => `<a class="bp-soc__a" href="${esc(s[k])}" target="_blank" rel="noopener" aria-label="${esc(w.name)} on ${l}" title="${esc(w.name)} on ${l}">${ico(k)}</a>`).join('');
-  return links ? `<div class="bp-soc ${cls}">${links}</div>` : '';
-}
-
-// The stitched "How we report" box (front page and every article)
-function standards(S, cls = '', id = 'bp-std-h') {
-  return `<section class="bp-standards ${cls}" aria-labelledby="${id}"><p class="bp-tipbox__k">How we report</p><h2 class="bp-early__h" id="${id}">Verified, Sourced and Corrected</h2><ul>${S.standards.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
-}
-
-// The kraft envelope with the letter, Bentley stamp and The Playhouse Post postmark
-function support(cls = '') {
-  return `<aside class="bp-support ${cls}" aria-label="A note from Bentley's Playhouse"><span class="bp-support__envback" aria-hidden="true">${ART.envback}</span><div class="bp-support__note"><span class="bp-support__stamp" aria-hidden="true"><span><img src="${asset('img/bentley-head.png')}" alt="" width="497" height="574" loading="lazy"></span></span>${ART.post}<p class="bp-support__k">A note from Bentley’s Playhouse</p><h2 class="bp-support__h">Independent journalism <span class="bp-support__mark">depends on you${ART.squig}</span></h2><p class="bp-support__body">The truth reaches the public through independent media <br class="bp-support__br">and the journalists who do the reporting. At Bentley’s Playhouse, <br class="bp-support__br">we provide free, verified news about Miami’s animals, community and beyond. <br class="bp-support__br">Bentley’s Playhouse is volunteer-run. If you find our work useful, <br class="bp-support__br"><span class="bp-support__last">we’d love your support.</span></p><a class="btn btn--primary bp-support__btn" href="${href('donate/')}">${ART.supheart}Support Our Work</a></div><span class="bp-support__env" aria-hidden="true">${ART.env}</span></aside>`;
-}
-
 // "More From Bentley's Playhouse": Pawsome Pooches, the Community Calendar and the emergency guide
 function helpCards(id = 'bp-help-h') {
   const c = (r, img, sec, h, by) => `<article class="bp-card bp-card--mid"><a class="bp-card__ph" href="${href(r)}" tabindex="-1" aria-hidden="true"><img src="${W('covers/' + img, 800)}" alt="" loading="lazy"></a><div class="bp-card__txt"><span class="bp-card__sec">${sec}</span><h3 class="bp-card__h"><a href="${href(r)}">${h}</a></h3><p class="bp-card__by">${by}</p></div></article>`;
@@ -219,82 +209,7 @@ function todayLong() {
 }
 
 // ---------- article blocks ----------
-const EMBEDS = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', x: 'X', tiktok: 'TikTok', threads: 'Threads' };
-export function embedKind(url) {
-  const u = String(url || '');
-  if (/youtube\.com|youtu\.be/.test(u)) return 'youtube';
-  if (/facebook\.com|fb\.watch/.test(u)) return 'facebook';
-  if (/instagram\.com/.test(u)) return 'instagram';
-  if (/(twitter|x)\.com\//.test(u)) return 'x';
-  if (/tiktok\.com/.test(u)) return 'tiktok';
-  if (/threads\.(net|com)/.test(u)) return 'threads';
-  return '';
-}
-// inline text is limited HTML from the editor: <strong>, <em>, <a href>, <br>
-const inline = (t = '') => String(t)
-  .replace(/<(?!\/?(strong|em|b|i|br|a)(\s|>|\/))[^>]*>/gi, '')
-  .replace(/<a\s+href="(https?:\/\/[^"]+)"[^>]*>/gi, '<a href="$1" target="_blank" rel="noopener">');
-function figure(b, cls = 'bp-fig') {
-  if (!b.src) return '';
-  return `<figure class="${cls}${b.narrow ? ' bp-fig--narrow' : ''}"><img src="${W(b.src, 1200)}" srcset="${srcset(b.src)}" sizes="(max-width: 767px) 100vw, 658px" alt="${esc(b.alt || '')}" loading="lazy"${b.focus ? ` style="object-position:${esc(b.focus)}"` : ''}>${caption(b)}</figure>`;
-}
-const caption = (b) => (b.caption || b.credit ? `<figcaption class="bp-caption">${b.caption ? `<span class="bp-cap__txt">${inline(b.caption)}</span>` : ''}${b.credit ? ` <span class="bp-cap__credit">Photo: ${esc(b.credit)}</span>` : ''}</figcaption>` : '');
-function blocksHtml(N, s) {
-  let firstP = true;
-  return s.blocks.map((b) => {
-    switch (b.type) {
-      case 'p': {
-        if (firstP && b.text) {
-          firstP = false;
-          const m = /^((?:<[^>]+>)*)([A-Za-z0-9“"‘'])/.exec(b.text);
-          if (m) return `<p class="bp-first">${m[1]}<span class="bp-cap">${m[2]}</span>${inline(b.text.slice(m[0].length))}</p>`;
-        }
-        return `<p>${inline(b.text)}</p>`;
-      }
-      case 'h2': case 'h3': return `<${b.type}>${esc(b.text)}</${b.type}>`;
-      case 'ul': case 'ol': return `<${b.type}>${(b.items || []).map((i) => `<li>${inline(i)}</li>`).join('')}</${b.type}>`;
-      case 'quote': return `<blockquote><p>${inline(b.text)}</p>${b.cite ? `<cite>${esc(b.cite)}</cite>` : ''}</blockquote>`;
-      case 'note': return `<p class="bp-note"><em>${inline(b.text)}</em></p>`;
-      case 'hr': return '<hr>';
-      case 'image': return figure(b);
-      case 'images': return `<figure class="bp-fig"><div class="bp-two">${(b.images || []).slice(0, 2).map((i) => `<img src="${W(i.src, 800)}" alt="${esc(i.alt || '')}" loading="lazy">`).join('')}</div>${caption(b)}</figure>`;
-      case 'embed': {
-        const k = embedKind(b.url);
-        if (!k) return '';
-        return `<figure class="bp-embed"><div data-bp-embed="${k}" data-url="${esc(b.url)}"><a class="bp-embed__ph" href="${esc(b.url)}" target="_blank" rel="noopener">View on ${EMBEDS[k]}</a></div>${b.caption ? `<figcaption class="bp-caption"><span class="bp-cap__txt">${inline(b.caption)}</span></figcaption>` : ''}</figure>`;
-      }
-      case 'see': {
-        const t = N.stories.find((x) => x.slug === b.slug);
-        if (!t) return '';
-        return `<aside class="bp-see"><span class="bp-see__k">See also</span><div><p class="bp-see__sec">${esc(secOf(N.settings, t.section).label)}</p><a class="bp-see__h" href="${href(route(t))}">${esc(t.title)}</a></div>${t.lead && t.lead.src ? `<a class="bp-see__ph" href="${href(route(t))}" tabindex="-1" aria-hidden="true"><img src="${SQ(t.lead.src, 200, t.lead.focus)}" alt="" width="90" height="90" loading="lazy"></a>` : ''}</aside>`;
-      }
-      default: return '';
-    }
-  }).join('\n');
-}
-
 // ---------- article ----------
-function shareRail(s) {
-  const url = `${ctx.site.siteUrl.replace(/\/$/, '')}/${route(s)}`;
-  const u = encodeURIComponent(url), t = encodeURIComponent(s.title);
-  return `<div class="bp-share" data-bp-share>
-  <ul class="bp-share__list">
-    <li><a class="bp-share__b" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener" aria-label="Share on Facebook" title="Share on Facebook">${ico('facebook')}</a></li>
-    <li><button type="button" class="bp-share__b" data-bp-copy="Instagram" aria-label="Copy the link to share on Instagram" title="Copy the link to share on Instagram">${ico('instagram')}</button></li>
-    <li><button type="button" class="bp-share__b" data-bp-copy="TikTok" aria-label="Copy the link to share on TikTok" title="Copy the link to share on TikTok">${ico('tiktok')}</button></li>
-    <li><a class="bp-share__b" href="https://x.com/intent/post?url=${u}&text=${t}" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X">${ico('x')}</a></li>
-    <li><a class="bp-share__b" href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener" aria-label="Share on Telegram" title="Share on Telegram">${ico('telegram')}</a></li>
-    <li><button type="button" class="bp-share__b" data-bp-more aria-expanded="false" aria-controls="bp-share-more" aria-label="More ways to share" title="More ways to share">${ico('more')}</button></li>
-  </ul>
-  <div class="bp-share__pop" id="bp-share-more" hidden>
-    <a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">${ico('whatsapp', 18)}<span>WhatsApp</span></a>
-    <a href="mailto:?subject=${t}&amp;body=${u}">${ico('mail', 18)}<span>Email</span></a>
-    <button type="button" data-bp-copy="">${ico('link', 18)}<span>Copy link</span></button>
-  </div>
-  <p class="bp-toast" role="status" aria-live="polite" data-bp-toast></p>
-</div>`;
-}
-
 function writerCard(N, s, w) {
   const top = N.stories.filter((x) => x.writer === w.slug).slice(0, 3);
   return `<div class="bp-wcard" id="bp-wcard-${w.slug}" role="dialog" aria-label="About ${esc(w.name)}" tabindex="-1" hidden>
@@ -307,17 +222,11 @@ function writerCard(N, s, w) {
 </div>`;
 }
 
-function writerBox(w) {
-  const s = w.social || {};
-  const links = SOC.filter(([k]) => s[k]).map(([k, l]) => `<a class="bp-wsoc__a" href="${esc(s[k])}" target="_blank" rel="noopener" aria-label="${k === 'website' ? `${esc(w.name)}’s website` : `${esc(w.name)} on ${l}`}">${ico(k)}<span>${esc(handle(k, s[k]))}</span></a>`).join('');
-  return `<section class="bp-writer"><span class="bp-writer__patch">Written by</span>${w.photo ? `<img class="bp-writer__ph" src="${SQ(w.photo, 200, w.photoFocus)}" alt="${esc(w.name)}" width="96" height="96" loading="lazy">` : ''}<div class="bp-writer__txt"><a class="bp-writer__name" href="${href(`news/writers/${w.slug}/`)}">${esc(w.name)}</a><p class="bp-writer__role">${esc(w.role || '')}</p>${w.bio ? `<p class="bp-writer__bio">${esc(w.bio)}</p>` : ''}${links ? `<div class="bp-wsoc">${links}</div>` : ''}</div></section>`;
-}
-
 export function articlePage(N, s, events) {
   const S = N.settings;
   const w = N.writers[s.writer] || { slug: 'bentleys-playhouse', name: "Bentley's Playhouse" };
   const L = s.lead || {};
-  const lead = L.src ? `<figure class="bp-lead"><img src="${W(L.src, 1200)}" srcset="${srcset(L.src)}" sizes="(max-width: 767px) 100vw, (max-width: 900px) 92vw, 770px" alt="${esc(L.alt || '')}" style="object-position:${esc(L.focus || '50% 50%')};aspect-ratio:${esc(L.ratio || '3 / 2')}" fetchpriority="high">${caption(L)}</figure>` : '';
+  const lead = leadFigure(L, R);
   const more = N.stories.filter((x) => x.slug !== s.slug && x.section === s.section).slice(0, 3);
   return `<div class="bp-news">
 <div class="bp-bar" data-bp-bar aria-hidden="true">

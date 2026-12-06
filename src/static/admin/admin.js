@@ -361,8 +361,74 @@
       ]],
     ],
   };
+  // The Playhouse Post (content/news/*.json → /news/<slug>/). Drafts never go on the website; Preview shows the story as it will look.
+  var NEWSCFG = (window.BP_ADMIN && window.BP_ADMIN.news) || { sections: [{ id: 'community', label: 'Community' }], standards: [], siteUrl: '' };
+  COLS.news = {
+    label: 'The Playhouse Post', one: 'story', icon: '📰', titleKey: 'title',
+    intro: 'Stories for The Playhouse Post (bentleysplayhouse.org/news). Drafts stay off the website until you set them to Published. Use Preview to see a story exactly as readers will.',
+    filters: [['draft', 'Drafts'], ['published', 'Published'], ['all', 'All']], filterKey: 'status',
+    thumb: function (d) { return d.lead && d.lead.src; }, ph: function () { return '📰'; },
+    sub: function (d) { var w = (S.cache['news-writers'] || []).filter(function (x) { return x.slug === d.writer; })[0]; return [d.date, w && w.data.name, d.status === 'published' ? (d.date > today() ? 'Scheduled' : 'Published') : 'Draft (not on the website)'].filter(Boolean).join(' · '); },
+    sort: function (a, b) { return String(b.data.date || '').localeCompare(a.data.date || ''); },
+    slugFrom: function (d) { return slugify(d.title).slice(0, 60); },
+    defaults: function () { return { status: 'draft', date: today(), section: (NEWSCFG.sections[0] || {}).id, writer: 'cata-balzano', tags: [], blocks: [{ type: 'p', text: '' }], lead: {} }; },
+    before: function () { return fetchCol('news-writers').catch(function () { return []; }); },
+    preview: 'news',
+    groups: [
+      ['The story', [
+        { k: 'title', label: 'Headline', req: true, wide: true, hint: 'Title case, e.g. "Why Were Chickens Removed From The Underline? Lisle Bowen Answers"' },
+        { k: 'dek', label: 'Subhead', type: 'text', wide: true, hint: 'One or two sentences under the headline. Also used in link previews and on the front page.' },
+        { k: 'section', label: 'Section', type: 'chips1', req: true, options: function () { return NEWSCFG.sections.map(function (x) { return [x.id, x.label]; }); } },
+        { k: 'writer', label: 'Written by', type: 'select', req: true, options: function () { return (S.cache['news-writers'] || []).map(function (w) { return [w.slug, w.data.name || w.slug]; }); }, hint: 'Add writers under 🖋️ Writers.' },
+        { k: 'date', label: 'Publish date', type: 'date', req: true, hint: 'A future date schedules it: it appears on the website that day (the site updates a few times a day).' },
+        { k: 'status', label: 'Status', type: 'chips1', req: true, options: [['draft', 'Draft (only you see it)'], ['published', 'Published (on the website)']] },
+      ]],
+      ['Lead photo', [
+        { k: 'lead.src', label: 'Lead photo', type: 'image', max: 3000, hint: 'The big photo under the headline. Wide photos work best.' },
+        { k: 'lead.focus', label: 'Frame the lead photo', type: 'focus', src: 'lead.src', wide: true, hint: 'Tap the most important part of the photo so it stays in view.' },
+        { k: 'lead.caption', label: 'Caption', type: 'text', wide: true, hint: 'Say what the photo shows. If it\'s a stock photo, say so.' },
+        { k: 'lead.credit', label: 'Photo credit', hint: 'e.g. "Paul Harrison / Pexels" or "Bentley’s Playhouse"' },
+        { k: 'lead.alt', label: 'Photo description (for screen readers)', wide: true },
+      ]],
+      ['Story text', [
+        { k: 'blocks', label: 'The story', type: 'blocks', wide: true, hint: 'Each box is a paragraph or element. Paste a whole article into the first box and it splits into paragraphs. Select words and use B, I or 🔗 for bold, italics and links.' },
+      ]],
+      ['Topics & search', [
+        { k: 'tags', label: 'Topics ("Read more about")', type: 'tags', wide: true, hint: 'Type a topic and press Enter, e.g. The Underline, Chickens, Brickell.' },
+        { k: 'seo.title', label: 'Google headline (optional)', wide: true, hint: 'Leave empty to use the headline.' },
+        { k: 'seo.description', label: 'Google description (optional)', type: 'text', wide: true, hint: 'Leave empty to use the subhead.' },
+      ]],
+      ['Corrections & notes', [
+        { k: 'updated', label: 'Updated on (optional)', type: 'date', hint: 'Shows "Updated" next to the date.' },
+        { k: 'correction', label: 'Correction note (optional)', type: 'text', wide: true, hint: 'Shown at the end of the story, e.g. "An earlier version misstated the date of the removal."' },
+        { k: 'notes', label: 'Notes to self', type: 'text', wide: true, hint: 'Not shown on the website, but saved with the story file, which is public on GitHub. Keep anything private out of here.' },
+      ]],
+    ],
+  };
+  COLS['news-writers'] = {
+    label: 'Writers', one: 'writer', icon: '🖋️', titleKey: 'name',
+    intro: 'Writers for The Playhouse Post: the "Written by" box at the end of each story and their page with all their stories.',
+    thumb: function (d) { return d.photo; }, ph: function () { return '🖋️'; },
+    sub: function (d) { return d.role || ''; },
+    sort: function (a, b) { return String(a.data.name || '').localeCompare(b.data.name || ''); },
+    slugFrom: function (d) { return slugify(d.name); },
+    defaults: function () { return { social: {} }; },
+    groups: [
+      ['Writer', [
+        { k: 'name', label: 'Name', req: true },
+        { k: 'role', label: 'Title', hint: 'e.g. "Founder, Bentley’s Playhouse"' },
+        { k: 'photo', label: 'Headshot', type: 'image', max: 1600 },
+        { k: 'photoFocus', label: 'Frame the headshot', type: 'focus', src: 'photo', wide: true, hint: 'Tap the face. The photo shows in a circle.' },
+        { k: 'bio', label: 'Bio', type: 'text', wide: true },
+      ]],
+      ['Social (icons in the "Written by" box)', [
+        { k: 'social.instagram', label: 'Instagram link' }, { k: 'social.threads', label: 'Threads link' },
+        { k: 'social.tiktok', label: 'TikTok link' }, { k: 'social.website', label: 'Website' },
+      ]],
+    ],
+  };
   var EVC = { spay: 'Spay/neuter', walk: 'Dog walk', adopt: 'Adoption', clinic: 'Vaccines & chips', fund: 'Fundraiser' };
-  var ORDER = ['pawsome', 'events', 'episodes', 'stories', 'rescues', 'dogs', 'press', 'money'];
+  var ORDER = ['pawsome', 'events', 'news', 'news-writers', 'episodes', 'stories', 'rescues', 'dogs', 'press', 'money'];
 
   // ---------- sign-in ----------
   function card(inner) { app.className = ''; app.innerHTML = '<div class="gate"><div class="gate__card"><div class="card-top"></div><img class="gate__logo" src="../assets/img/logo-main.png" alt="">' + inner + '</div></div>'; }
@@ -640,7 +706,7 @@
   function editor(key, slug) {
     var C = COLS[key];
     main().innerHTML = '<p class="empty">Loading…</p>';
-    fetchCol(key).then(function (items) {
+    (C.before ? C.before() : Promise.resolve()).then(function () { return fetchCol(key); }).then(function (items) {
       var it = slug ? items.filter(function (x) { return x.slug === slug; })[0] : null;
       if (slug && !it) { main().innerHTML = '<p class="empty">This ' + esc(C.one) + ' wasn\'t found. <a href="#c/' + key + '">Back</a></p>'; return; }
       var data = JSON.parse(JSON.stringify(it ? it.data : C.defaults()));
@@ -648,16 +714,17 @@
       var uploads = {}, upN = 0;
       function addUpload(dataUrl, name) { var id = 'upload:' + (++upN) + ':' + name; uploads[id] = { id: id, name: name, base64: dataUrl }; S.preview[id] = dataUrl; return id; }
 
-      main().innerHTML = '<a class="back" href="#c/' + key + '">← ' + esc(C.label) + '</a><div class="head"><div><h1>' + esc(it ? (it.data[C.titleKey] || slug) : 'New ' + C.one) + '</h1></div>' + (it && key === 'pawsome' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../pawsome-pooches/' + esc(slug) + '/">View on site ↗</a>' : '') + (it && key === 'press' && it.data.status !== 'draft' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../media/' + esc(slug) + '/">View on site ↗</a>' : '') + '</div>' +
+      main().innerHTML = '<a class="back" href="#c/' + key + '">← ' + esc(C.label) + '</a><div class="head"><div><h1>' + esc(it ? (it.data[C.titleKey] || slug) : 'New ' + C.one) + '</h1></div>' + (it && key === 'pawsome' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../pawsome-pooches/' + esc(slug) + '/">View on site ↗</a>' : '') + (it && key === 'news' && it.data.status === 'published' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../news/' + esc(slug) + '/">View on site ↗</a>' : '') + (it && key === 'press' && it.data.status !== 'draft' ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="../media/' + esc(slug) + '/">View on site ↗</a>' : '') + '</div>' +
         '<form novalidate data-form>' + C.groups.map(function (g) { return '<section class="card"><h2>' + esc(g[0]) + '</h2><div class="grid">' + g[1].map(fieldHtml).join('') + '</div></section>'; }).join('') +
         '<div class="actions"><button class="btn btn--go" type="submit">💾 Save' + (it ? ' changes' : '') + '</button>' + (C.preview ? '<button class="btn btn--blue" type="button" data-preview>👀 Preview</button>' : '') + (it ? '<a class="btn btn--ghost" href="#spanish/' + encodeURIComponent(String(it.data[C.titleKey] || slug)) + '">🌎 Translate to Spanish</a>' : '') + (it ? '<button class="btn btn--danger" type="button" data-del>Delete</button>' : '') + '<span class="msg" data-msg role="status"></span></div></form>';
 
       function fieldHtml(f) {
-        var id = 'f-' + f.k.replace(/\./g, '-'), v = f.k === 'body' ? data.body : get(data, f.k), cls = 'f' + (f.wide || ['images', 'markdown', 'focus', 'repeat'].indexOf(f.type) > -1 ? ' wide' : '');
+        var id = 'f-' + f.k.replace(/\./g, '-'), v = f.k === 'body' ? data.body : get(data, f.k), cls = 'f' + (f.wide || ['images', 'markdown', 'focus', 'repeat', 'blocks'].indexOf(f.type) > -1 ? ' wide' : '');
         var lab = '<label for="' + id + '">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : '') + '</label>';
         var hint = f.hint ? '<p class="hint">' + esc(f.hint) + '</p>' : '';
         var hide = f.show && !f.show(data) ? ' hidden' : '';
         var t = f.type || 'string', inner;
+        if (typeof f.options === 'function') f = Object.assign({}, f, { options: f.options() });
         if (t === 'string') inner = lab + '<input type="text" id="' + id + '" data-k="' + f.k + '" value="' + esc(v || '') + '">';
         else if (t === 'number') inner = lab + '<input type="number" id="' + id + '" data-k="' + f.k + '" step="' + (f.step || '1') + '" min="0" value="' + esc(v == null ? '' : v) + '">';
         else if (t === 'date') inner = lab + '<input type="date" id="' + id + '" data-k="' + f.k + '" value="' + esc(v || '') + '">';
@@ -674,6 +741,7 @@
         else if (t === 'repeat') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="repeat" data-repeat="' + f.k + '"></div>';
         else if (t === 'video') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="videobox" data-video="' + f.k + '"></div>';
         else if (t === 'sharefocus') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="sharebox" data-sharefocus="' + f.k + '"></div>';
+        else if (t === 'blocks') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="blocks" data-blocks="' + f.k + '"></div>';
         else if (t === 'focus') inner = '<span class="lbl">' + esc(f.label) + '</span><div class="focusbox" data-focus="' + f.k + '" data-src="' + f.src + '"></div>';
         return '<div class="' + cls + '" data-field="' + f.k + '"' + hide + '>' + inner + hint + '</div>';
       }
@@ -709,14 +777,128 @@
         }
         draw();
       });
+      // story blocks (The Playhouse Post): paragraphs, headings, lists, quotes, notes, photos, embeds, "See also", dividers
+      $$('[data-blocks]').forEach(function (box) {
+        var k = box.getAttribute('data-blocks');
+        var TYPES = [['p', '¶ Paragraph'], ['h2', 'Heading'], ['h3', 'Small heading'], ['ul', '• List'], ['ol', '1. List'], ['quote', '❝ Quote'], ['note', 'Note (italic)'], ['image', '🖼️ Photo'], ['images', '🖼️🖼️ Two photos'], ['embed', '▶️ Embed a post or video'], ['see', '👉 See also'], ['hr', '— Divider']];
+        var NAME = {}; TYPES.forEach(function (t) { NAME[t[0]] = t[1]; });
+        // the text boxes use **bold**, *italics* and [link text](https://…); the story file stores simple HTML
+        function toEdit(h) { return String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, '**$2**').replace(/<(em|i)>([\s\S]*?)<\/\1>/gi, '*$2*').replace(/<a\s+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+        function toHtml(t) { return esc(String(t || '').trim()).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g, '<a href="$2">$1</a>').replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>').replace(/\n/g, '<br>'); }
+        // what's typed in a paragraph box → the simple HTML the website accepts (bold, italics, links, line breaks)
+        function cleanHtml(h) {
+          var tpl = document.createElement('template'); tpl.innerHTML = String(h || '');
+          function walk(n) {
+            var out = '';
+            n.childNodes.forEach(function (c) {
+              if (c.nodeType === 3) { out += esc(c.nodeValue.replace(/\u00a0/g, ' ')); return; }
+              if (c.nodeType !== 1) return;
+              var tag = c.tagName.toLowerCase(), inner = walk(c);
+              if (tag === 'br') out += '<br>';
+              else if (tag === 'b' || tag === 'strong' || (tag === 'span' && /bold|[6-9]00/.test(c.style.fontWeight))) out += inner ? '<strong>' + inner + '</strong>' : '';
+              else if (tag === 'i' || tag === 'em' || (tag === 'span' && c.style.fontStyle === 'italic')) out += inner ? '<em>' + inner + '</em>' : '';
+              else if (tag === 'a' && /^(https?:\/\/|\/)/.test(c.getAttribute('href') || '')) out += '<a href="' + esc(c.getAttribute('href')) + '">' + inner + '</a>';
+              else if (tag === 'div' || tag === 'p') out += (out && !/<br>$/.test(out) ? '<br>' : '') + inner;
+              else out += inner;
+            });
+            return out;
+          }
+          return walk(tpl.content).replace(/(<br>)+$/, '').replace(/<\/strong><strong>/g, '').replace(/<\/em><em>/g, '').trim();
+        }
+        function arr() { var a = get(data, k); if (!Array.isArray(a)) { a = []; set(data, k, a); } return a; }
+        function changed() { dirty = true; }
+        var TEXTY = { p: 1, quote: 1, note: 1 };
+        function photoPick(b, field, label) {
+          var v = field ? (b.images[field] || {}).src : b.src;
+          return '<div class="blk__ph" data-phf="' + (field == null ? '' : field) + '">' + (v ? '<img alt="" src="' + esc(imgSrc(v)) + '"><button type="button" class="btn btn--ghost btn--sm" data-phx>Remove</button>' : '') + '<label class="btn btn--ghost btn--sm">' + (v ? 'Replace' : '＋ ' + label) + '<input type="file" accept="image/*" hidden data-phin></label></div>';
+        }
+        function bodyOf(b, i) {
+          var t = b.type;
+          if (TEXTY[t]) return '<div class="blk__tools"><button type="button" data-fmt="bold" title="Bold (select words first)"><b>B</b></button><button type="button" data-fmt="italic" title="Italics (select words first)"><i>I</i></button><button type="button" data-fmt="link" title="Link (select words first)">🔗 Link</button><button type="button" data-fmt="unlink" title="Remove link">Remove link</button></div><div class="blk__ed" contenteditable="true" role="textbox" aria-multiline="true" data-bk="text" data-ph="' + (t === 'p' && i === 0 ? 'Start writing, or paste the whole story here…' : t === 'quote' ? 'The quote, without quotation marks' : t === 'note' ? 'e.g. This interview has been edited for length and clarity.' : 'Write a paragraph…') + '">' + cleanHtml(b.text) + '</div>' + (t === 'quote' ? '<input type="text" data-bk="cite" placeholder="Who said it" value="' + esc(b.cite || '') + '">' : '');
+          if (t === 'h2' || t === 'h3') return '<input type="text" data-bk="text" placeholder="' + (t === 'h2' ? 'Heading' : 'Small heading') + '" value="' + esc(b.text || '') + '">';
+          if (t === 'ul' || t === 'ol') return '<textarea data-bk="items" rows="4" placeholder="One item per line">' + esc((b.items || []).map(toEdit).join('\n')) + '</textarea>';
+          if (t === 'image') return photoPick(b, null, 'Add a photo') + '<input type="text" data-bk="caption" placeholder="Caption" value="' + esc(toEdit(b.caption)) + '"><input type="text" data-bk="credit" placeholder="Photo credit" value="' + esc(b.credit || '') + '"><input type="text" data-bk="alt" placeholder="Photo description (for screen readers)" value="' + esc(b.alt || '') + '"><label class="switch"><input type="checkbox" data-bk="narrow"' + (b.narrow ? ' checked' : '') + '> Smaller photo (for tall photos)</label>';
+          if (t === 'images') { b.images = b.images || [{}, {}]; return '<div class="blk__two">' + photoPick(b, 0, 'First photo') + photoPick(b, 1, 'Second photo') + '</div><input type="text" data-bk="caption" placeholder="Caption for both photos" value="' + esc(toEdit(b.caption)) + '">'; }
+          if (t === 'embed') { var kd = embedName(b.url); return '<input type="url" data-bk="url" placeholder="Paste the link to the Instagram, YouTube, Facebook, X, TikTok or Threads post" value="' + esc(b.url || '') + '"><p class="hint" data-embk>' + (b.url ? (kd ? '✓ ' + kd + ' post. It shows on the website (Preview shows a placeholder).' : '⚠️ This link isn\'t from Instagram, YouTube, Facebook, X, TikTok or Threads.') : '') + '</p><input type="text" data-bk="caption" placeholder="Caption (optional)" value="' + esc(toEdit(b.caption)) + '">'; }
+          if (t === 'see') { var others = (S.cache.news || []).filter(function (x) { return x.data.status === 'published'; }); return '<select data-bk="slug"><option value="">Choose a published story…</option>' + others.map(function (x) { return '<option value="' + esc(x.slug) + '"' + (x.slug === b.slug ? ' selected' : '') + '>' + esc(x.data.title || x.slug) + '</option>'; }).join('') + '</select>' + (others.length ? '' : '<p class="hint">Once you publish other stories, you can link to them here.</p>'); }
+          return '<p class="hint">A thin line between parts of the story.</p>';
+        }
+        function embedName(u) { u = String(u || ''); return /youtube\.com|youtu\.be/.test(u) ? 'YouTube' : /facebook\.com|fb\.watch/.test(u) ? 'Facebook' : /instagram\.com/.test(u) ? 'Instagram' : /(twitter|x)\.com\//.test(u) ? 'X' : /tiktok\.com/.test(u) ? 'TikTok' : /threads\.(net|com)/.test(u) ? 'Threads' : ''; }
+        function addBar(at) { return '<div class="blk-add" data-at="' + at + '"><span class="hint">Add:</span>' + TYPES.map(function (t) { return '<button type="button" class="chip-btn" data-add="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
+        function draw() {
+          var a = arr();
+          box.innerHTML = a.map(function (b, i) {
+            return '<div class="blk blk--' + esc(b.type) + '" data-i="' + i + '"><div class="blk__head"><span class="blk__k">' + esc(NAME[b.type] || b.type) + '</span><span class="blk__btns">' + (i ? '<button type="button" data-up title="Move up" aria-label="Move up">↑</button>' : '') + (i < a.length - 1 ? '<button type="button" data-dn title="Move down" aria-label="Move down">↓</button>' : '') + '<button type="button" data-ins title="Add something above" aria-label="Add above">＋</button><button type="button" data-rm title="Remove" aria-label="Remove">✕</button></span></div>' + bodyOf(b, i) + '<div class="blk__insert" hidden>' + addBar(i) + '</div></div>';
+          }).join('') + addBar(a.length);
+          $$('.blk', box).forEach(function (el) {
+            var i = +el.getAttribute('data-i'), b = a[i];
+            var up = $('[data-up]', el), dn = $('[data-dn]', el);
+            if (up) up.onclick = function () { a.splice(i - 1, 0, a.splice(i, 1)[0]); changed(); draw(); };
+            if (dn) dn.onclick = function () { a.splice(i + 1, 0, a.splice(i, 1)[0]); changed(); draw(); };
+            $('[data-ins]', el).onclick = function () { var x = $('.blk__insert', el); x.hidden = !x.hidden; };
+            $('[data-rm]', el).onclick = function () { var empty = !(b.text || b.src || b.url || (b.items && b.items.length) || b.slug); if (!empty && !confirm('Remove this ' + (NAME[b.type] || 'part').replace(/^\W+\s*/, '').toLowerCase() + '?')) return; a.splice(i, 1); changed(); draw(); };
+            $$('[data-bk]', el).forEach(function (inp) {
+              var f = inp.getAttribute('data-bk');
+              var read = function () {
+                if (inp.type === 'checkbox') b[f] = inp.checked;
+                else if (f === 'items') b.items = inp.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(toHtml);
+                else if (f === 'text' && TEXTY[b.type]) b.text = cleanHtml(inp.innerHTML);
+                else if (f === 'caption') b.caption = toHtml(inp.value);
+                else b[f] = inp.value.trim();
+                if (f === 'url') { var kd = embedName(b.url), h = $('[data-embk]', el); if (h) h.textContent = b.url ? (kd ? '✓ ' + kd + ' post. It shows on the website (Preview shows a placeholder).' : '⚠️ This link isn\'t from Instagram, YouTube, Facebook, X, TikTok or Threads.') : ''; }
+                changed();
+              };
+              inp.addEventListener('input', read); inp.addEventListener('change', read);
+              // pasting several paragraphs into a paragraph box splits them into separate paragraphs
+              // pasting: plain text only (no fonts or colors from other apps); several paragraphs become separate paragraph boxes
+              if (f === 'text' && TEXTY[b.type]) inp.addEventListener('paste', function (e) {
+                e.preventDefault();
+                var txt = String((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\r/g, '');
+                var parts = txt.split(/\n\s*\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+                if (b.type !== 'p' || parts.length < 2) { document.execCommand('insertText', false, txt.replace(/\n+/g, ' ')); return; }
+                var empty = !inp.textContent.trim();
+                var nb = parts.map(function (x) { return { type: 'p', text: esc(x).replace(/\n/g, '<br>') }; });
+                a.splice.apply(a, [empty ? i : i + 1, empty ? 1 : 0].concat(nb));
+                changed(); draw(); toast(parts.length + ' paragraphs added. Check them, and turn questions bold or into headings where needed.');
+              });
+            });
+            $$('[data-fmt]', el).forEach(function (btn) {
+              btn.onmousedown = function (e) { e.preventDefault(); }; // keep the selected words selected
+              btn.onclick = function () {
+                var ed = $('.blk__ed', el), w = btn.getAttribute('data-fmt'), sel = window.getSelection();
+                if (!sel.rangeCount || !ed.contains(sel.anchorNode) || (w !== 'unlink' && sel.isCollapsed)) { toast('Select the words first, then click ' + (w === 'bold' ? 'B' : w === 'italic' ? 'I' : 'Link') + '.'); return; }
+                if (w === 'link') { var r = sel.getRangeAt(0); var u = prompt('Paste the link (starts with https://)', 'https://'); if (!u || !/^https?:\/\/\S+$/.test(u.trim())) return; sel.removeAllRanges(); sel.addRange(r); document.execCommand('createLink', false, u.trim()); }
+                else document.execCommand(w, false, null);
+                ed.dispatchEvent(new Event('input'));
+              };
+            });
+            $$('[data-phf]', el).forEach(function (ph) {
+              var fld = ph.getAttribute('data-phf'), slot = fld === '' ? null : +fld;
+              var setSrc = function (v) { if (slot == null) b.src = v; else { b.images[slot] = b.images[slot] || {}; b.images[slot].src = v; } changed(); draw(); };
+              var x = $('[data-phx]', ph); if (x) x.onclick = function () { setSrc(''); };
+              $('[data-phin]', ph).onchange = function () { var file = this.files && this.files[0]; if (!file) return; shrink(file, 3000).then(function (r) { setSrc(addUpload(r.dataUrl, r.name)); }).catch(function (er) { toast(er.message); }); };
+            });
+          });
+          $$('[data-add]', box).forEach(function (btn) {
+            btn.onclick = function () {
+              var t = btn.getAttribute('data-add'), at = +btn.closest('[data-at]').getAttribute('data-at');
+              var nb = { type: t }; if (t === 'images') nb.images = [{}, {}]; if (t === 'ul' || t === 'ol') nb.items = [];
+              a.splice(at, 0, nb); changed(); draw();
+              var f2 = $('.blk[data-i="' + at + '"] .blk__ed, .blk[data-i="' + at + '"] textarea, .blk[data-i="' + at + '"] input[type=text], .blk[data-i="' + at + '"] input[type=url]', box); if (f2) f2.focus();
+            };
+          });
+        }
+        draw();
+      });
       // photo framing: every photo gets its own framing point (Cata, Dec. 5, 2026). Stored as photoFrames { "file.jpg": "x% y%" };
       // the main photo's point is also kept in photoFocus (the card, the share card and the watermark read it).
       var focusRedraw = function () {};
       $$('[data-focus]').forEach(function (box) {
         var k = box.getAttribute('data-focus'), srcK = box.getAttribute('data-src'), sel = 0;
-        function list() { return (get(data, srcK) || []).map(function (p) { return typeof p === 'string' ? p : p && p.image; }).filter(Boolean); }
+        var single = !Array.isArray(get(data, srcK)) && srcK !== 'photos', ownFrames = {};
+        function list() { var v = get(data, srcK); return (Array.isArray(v) ? v : v ? [v] : []).map(function (p) { return typeof p === 'string' ? p : p && p.image; }).filter(Boolean); }
         var key = function (p) { return String(p).split('?')[0].split('/').pop(); };
-        function frames() { if (!data.photoFrames || typeof data.photoFrames !== 'object') data.photoFrames = {}; return data.photoFrames; }
+        function frames() { if (single) return ownFrames; if (!data.photoFrames || typeof data.photoFrames !== 'object') data.photoFrames = {}; return data.photoFrames; }
         function pos(p, i) { var v = String(frames()[key(p)] || (i === 0 ? get(data, k) : '') || ''); var m = v.match(/^(\d{1,3})% (\d{1,3})%$/); return m ? [+m[1], +m[2]] : [50, 50]; }
         function save(p, i, v) {
           var f = frames(); if (v) f[key(p)] = v; else delete f[key(p)];
@@ -730,17 +912,18 @@
           var p = arr[sel], xy = pos(p, sel), src = esc(imgSrc(p)), op = xy[0] + '% ' + xy[1] + '%';
           box.innerHTML = (arr.length > 1 ? '<div class="focus__pick" role="group" aria-label="Choose a photo to frame">' + arr.map(function (q, i) { return '<button type="button" class="focus__thumb' + (i === sel ? ' is-on' : '') + '" data-sel="' + i + '" aria-pressed="' + (i === sel) + '"><img alt="" src="' + esc(imgSrc(q)) + '" style="object-position:' + pos(q, i).join('% ') + '%"><span>' + (i ? 'Photo ' + (i + 1) : 'Main') + '</span></button>'; }).join('') + '</div>' : '') +
             '<div class="focus__full" data-pick title="Tap the dog\'s face"><img alt="" src="' + src + '" draggable="false"><span class="focus__dot" style="left:' + xy[0] + '%;top:' + xy[1] + '%"></span></div>' +
-            '<div class="focus__side">' + (sel === 0 ? '<span class="focus__cap">How the card looks</span><div class="focus__card"><img alt="" src="' + src + '" style="object-position:' + op + '"><span class="focus__ribbon">NEW THIS WEEK</span></div>' : '') +
-            '<span class="focus__cap">On the pup\'s page</span><div class="focus__sq"><img alt="" src="' + src + '" style="object-position:' + op + '"></div>' +
+            '<div class="focus__side">' + (single ? '<span class="focus__cap">How it looks</span><div class="focus__card focus__card--' + esc(srcK.replace(/\W/g, '')) + '"><img alt="" src="' + src + '" style="object-position:' + op + '"></div>' : (sel === 0 ? '<span class="focus__cap">How the card looks</span><div class="focus__card"><img alt="" src="' + src + '" style="object-position:' + op + '"><span class="focus__ribbon">NEW THIS WEEK</span></div>' : '') +
+            '<span class="focus__cap">On the pup\'s page</span><div class="focus__sq"><img alt="" src="' + src + '" style="object-position:' + op + '"></div>') +
             '<button type="button" class="btn btn--blue btn--sm" data-crop>✂️ Crop &amp; zoom</button><button type="button" class="btn btn--ghost btn--sm" data-reset>Center it again</button></div>';
           $$('[data-sel]', box).forEach(function (b) { b.onclick = function () { sel = +b.getAttribute('data-sel'); draw(); }; });
           $('[data-crop]', box).onclick = function () {
             var slot = document.createElement('div'); slot.className = 'crop-slot'; $('[data-pick]', box).replaceWith(slot); $('.focus__side', box).hidden = true;
             cropper(slot, originalSrc(p), function (dataUrl) {
               var name = key(p).replace(/^upload:\d+:/, '').replace(/\.[a-z]+$/i, '') + '-crop.jpg';
-              var id = addUpload(dataUrl, name), all = get(data, srcK) || [];
-              var j = all.findIndex(function (q) { return (typeof q === 'string' ? q : q && q.image) === p; });
-              if (j > -1) all[j] = id; set(data, srcK, all); save(p, sel, ''); dirty = true;
+              var id = addUpload(dataUrl, name);
+              if (single) set(data, srcK, id);
+              else { var all = get(data, srcK) || []; var j = all.findIndex(function (q) { return (typeof q === 'string' ? q : q && q.image) === p; }); if (j > -1) all[j] = id; set(data, srcK, all); }
+              save(p, sel, ''); dirty = true;
               if (imagesRedraw) imagesRedraw(); draw();
             }, draw);
           };
@@ -874,7 +1057,23 @@
 
       // Preview: the release exactly as it will look on the website (same renderer as the site)
       var pv = $('[data-preview]');
-      if (pv) pv.onclick = function () {
+      if (pv && C.preview === 'news') pv.onclick = function () {
+        var w = window.open('', '_blank');
+        if (!w) { toast('Please allow pop-ups to see the preview.'); return; }
+        import('./news-render.mjs?v=' + Date.now().toString(36)).then(function (R) {
+          var d = JSON.parse(JSON.stringify(data)); d.slug = slug || slugify(d.title);
+          var abs = function (u) { return /^(data:|https?:)/.test(u) ? u : new URL(u, location.href).href; };
+          var pic = function (v) { return v ? abs(imgSrc(v)) : ''; };
+          var wr = (S.cache['news-writers'] || []).filter(function (x) { return x.slug === d.writer; })[0];
+          var helpers = { W: pic, SQ: pic, srcset: function (v) { return pic(v) + ' 1200w'; }, href: function (p2) { return abs('../' + p2); }, asset: function (p2) { return abs('../assets/' + p2); }, siteUrl: NEWSCFG.siteUrl || location.origin };
+          var art = R.previewArticle(d, wr ? Object.assign({ slug: wr.slug }, wr.data) : null, NEWSCFG, helpers);
+          var css = function (h) { return '<link rel="stylesheet" href="' + abs(h) + '">'; };
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview: ' + R.esc(d.title || 'Story') + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..600&family=Fredoka:wght@400..700&family=Caveat:wght@600;700&display=swap">' + css('../assets/css/site.css') + css('../assets/css/news.css') +
+            '<style>.pv-bar{position:sticky;top:0;z-index:50;background:#1F1D2B;color:#fff;font:700 14px/1.4 Figtree,sans-serif;padding:10px 16px;text-align:center}</style></head><body class="is-news"><p class="pv-bar">Preview only. ' + (d.status === 'published' ? 'This story is set to Published: it goes on the website when you save.' : 'This story is a draft. Nobody else can see it.') + '</p><main id="main">' + art + '</main><script>window.BP_CONFIG={mode:"preview"};<\/script><script src="' + abs('../assets/js/news.js') + '" defer><\/script></body></html>';
+          w.location.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        }).catch(function (er) { w.close(); toast('The preview couldn’t load. Please try again in a minute.'); console.error(er); });
+      };
+      else if (pv) pv.onclick = function () {
         var w = window.open('', '_blank');
         if (!w) { toast('Please allow pop-ups to see the preview.'); return; }
         import('./press-render.mjs').then(function (R) {

@@ -22,6 +22,8 @@ export const COLLECTIONS = {
   pledges: { folder: 'content/pledges', images: 'src/assets/img/pledges', format: 'md', title: 'name' },
   press: { folder: 'content/press', images: 'src/assets/press', format: 'md', title: 'title' },
   money: { folder: 'content/finances/entries', images: 'src/assets/finances/receipts', format: 'json', title: 'description' },
+  news: { folder: 'content/news', images: 'src/assets/img/news', format: 'json', title: 'title' },
+  'news-writers': { folder: 'content/news-writers', images: 'src/assets/img/news', format: 'json', title: 'name' },
 };
 
 // ---------- password + sessions ----------
