@@ -290,7 +290,7 @@ export function newsRoutes(N, events) {
   const opts = (o) => ({ bodyClass: 'is-news', styles: ['css/news.css'], scripts: ['js/news.js'], shareKicker: S.name, ...o });
   out.push(['news/', opts({ title: S.name, seoTitle: `${S.name}: Miami Animal News`, description: S.description, body: () => frontPage(N, events) })]);
   for (const s of N.stories) {
-    out.push([route(s), opts({ title: s.seo && s.seo.title || s.title, shareTitle: s.title, sharePhoto: s.lead && s.lead.src ? 'assets/img/' + s.lead.src : undefined, ogType: 'article', modified: s.updated || s.date,
+    out.push([route(s), opts({ title: s.seo && s.seo.title || s.title, shareTitle: s.title, sharePhoto: s.lead && s.lead.src ? 'assets/img/' + String(s.lead.src).replace(/^\/?(assets\/)?(img\/)?/, '') : undefined, shareLayout: 'photo-label', shareFocus: (s.lead && s.lead.focus) || '50% 50%', ogType: 'article', modified: s.updated || s.date,
       description: s.seo && s.seo.description || s.dek || s.title, noindex: s.draft, body: () => articlePage(N, s, events) })]);
   }
   for (const x of S.sections) {

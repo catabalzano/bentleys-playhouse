@@ -107,8 +107,19 @@ function brandSVG({ title, kicker }) {
 }
 
 /** 1200×630 share image SVG with title. `photo` (data URI) makes a photo card instead of the illustration. */
+// The Playhouse Post stories (Cata, Dec. 11, 2026): the photo only, with just "THE PLAYHOUSE POST" in the gold label. No headline.
+function photoLabelSVG({ kicker, photo, photoSize, focus }) {
+  const b = photoSize ? frameBox(photoSize[0], photoSize[1], 1200, 630, focus) : { x: 0, y: 0, w: 1200, h: 630 };
+  const label = String(kicker || '').toUpperCase();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#1F1D2B"/>
+  <image href="${photo}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="${photoSize ? 'none' : 'xMidYMid slice'}"/>
+  ${label ? `<rect x="48" y="44" rx="22" ry="22" width="${Math.min(560, 40 + label.length * 15.5)}" height="44" fill="#FFBD59"/><text x="70" y="74" font-family="Figtree" font-weight="800" font-size="22" letter-spacing="2" fill="#1F1D2B">${escX(label)}</text>` : ''}
+</svg>`;
+}
 export function shareSVG({ title, kicker, category = 'default', icon, photo, layout, photoSize, focus }) {
   if (layout === 'brand') return brandSVG({ title, kicker });
+  if (layout === 'photo-label' && photo) return photoLabelSVG({ kicker, photo, photoSize, focus });
   if (layout === 'split' && photo && photoSize) return splitSVG({ title, kicker, photo, photoSize, focus });
   let size = 76; let lines = wrap(title, size, 600);
   while (lines.length > 4 && size > 50) { size -= 6; lines = wrap(title, size, 600); }
