@@ -1,8 +1,8 @@
 {
   "slug": "punch-macaque-ichikawa-zoo-dies",
   "status": "published",
-  "title": "Punch, the Baby Macaque Who Clung to a Stuffed Orangutan, Dies at Japan Zoo",
-  "dek": "The 16-month-old Japanese macaque, whose story drew fans around the world, died after a sudden illness. The cause of death is still under investigation.",
+  "title": "Punch, the Viral Baby Macaque, Dies at Japan Zoo",
+  "dek": "The 16-month-old Japanese macaque who clung to a stuffed orangutan and drew fans from around the world, died after sudden illness.",
   "section": "pawp-culture",
   "tags": [
     "Punch",
@@ -22,7 +22,7 @@
     "ratio": "3 / 2"
   },
   "seo": {
-    "title": "Punch the Macaque Dies at Japan’s Ichikawa City Zoo",
+    "title": "Punch, the Viral Baby Macaque, Dies at Japan Zoo",
     "description": "Punch, the Japanese macaque who went viral for clinging to a stuffed orangutan, died Dec. 11, 2026, at Ichikawa City Zoo. Here’s what we know."
   },
   "notes": "Draft by Claude, Dec. 11. Facts checked against the zoo/city statements, AP, Jiji Press (nippon.com), Oricon and Time Out Tokyo. Check before publishing: the zoo may release the cause of death and the farewell date. New section 'Pawp Culture' added to news-settings.json for this story.",
