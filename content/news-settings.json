@@ -7,6 +7,10 @@
     {
       "id": "community",
       "label": "Community"
+    },
+    {
+      "id": "pawp-culture",
+      "label": "Pawp Culture"
     }
   ],
   "standards": [

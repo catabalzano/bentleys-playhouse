@@ -1,0 +1,113 @@
+{
+  "slug": "punch-macaque-ichikawa-zoo-dies",
+  "status": "published",
+  "title": "Punch, the Baby Macaque Who Clung to a Stuffed Orangutan, Dies at Japan Zoo",
+  "dek": "The 16-month-old Japanese macaque, whose story drew fans around the world, died after a sudden illness. The cause of death is still under investigation.",
+  "section": "pawp-culture",
+  "tags": [
+    "Punch",
+    "Japanese macaques",
+    "Ichikawa City Zoo",
+    "Japan",
+    "Zoos"
+  ],
+  "writer": "cata-balzano",
+  "date": "2026-12-11",
+  "lead": {
+    "src": "news/punch-macaque-plush-ichikawa-1.jpg",
+    "alt": "Punch, a baby Japanese macaque with brown fur and a pink face, looks back over his shoulder while sitting on his orange stuffed orangutan.",
+    "caption": "Punch with his stuffed orangutan at Ichikawa City Zoo on March 7, 2026.",
+    "credit": "Daiei Onoguchi / Wikimedia Commons, CC BY-SA 4.0",
+    "focus": "55% 38%",
+    "ratio": "3 / 2"
+  },
+  "seo": {
+    "title": "Punch the Macaque Dies at Japan’s Ichikawa City Zoo",
+    "description": "Punch, the Japanese macaque who went viral for clinging to a stuffed orangutan, died Dec. 11, 2026, at Ichikawa City Zoo. Here’s what we know."
+  },
+  "notes": "Draft by Claude, Dec. 11. Facts checked against the zoo/city statements, AP, Jiji Press (nippon.com), Oricon and Time Out Tokyo. Check before publishing: the zoo may release the cause of death and the farewell date. New section 'Pawp Culture' added to news-settings.json for this story.",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Punch, the Japanese macaque who became an internet sensation for carrying a stuffed orangutan everywhere he went, died Friday, Dec. 11, at Ichikawa City Zoological and Botanical Gardens in Chiba, Japan, just east of Tokyo. He was 16 months old."
+    },
+    {
+      "type": "p",
+      "text": "The zoo said Punch died at 12:10 p.m. local time at its animal hospital. Ichikawa Mayor Ko Tanaka shared the news in a video on the city’s official YouTube channel. The exact cause of death is still under investigation, and an outside university is examining him, <a href=\"https://www.nippon.com/ja/articles/-/58802\">according to the city</a>."
+    },
+    {
+      "type": "h2",
+      "text": "A sudden illness"
+    },
+    {
+      "type": "p",
+      "text": "Punch got sick quickly. On Wednesday, Dec. 9, he seemed weak and stopped eating. A stool test found balantidiasis, an intestinal infection caused by a single-celled parasite, and keepers started him on medication, <a href=\"https://www.oricon.co.jp/news/2499105/full/\">the zoo said</a>. He spent his last days away from the troop, in the zoo’s backyard area."
+    },
+    {
+      "type": "p",
+      "text": "On Thursday, he received two IV drips and rested. In an update that evening, the zoo said his condition hadn’t changed and that X-rays and other tests showed no clear abnormality."
+    },
+    {
+      "type": "p",
+      "text": "On Friday, his heartbeat weakened at the zoo’s animal hospital. Veterinarians gave him heart massage and a cardiac stimulant, but he did not recover, Tanaka said."
+    },
+    {
+      "type": "p",
+      "text": "Tanaka said the stuffed toy that had stood in for Punch’s mother was gently placed beside his body. The zoo plans to hold a farewell gathering for Punch and will announce the date later."
+    },
+    {
+      "type": "image",
+      "src": "news/punch-macaque-plush-ichikawa-2.jpg",
+      "alt": "Punch lies on top of his stuffed orangutan, pressing his face against the toy’s face.",
+      "caption": "Punch hugs his orangutan plush at Ichikawa City Zoo on March 7, 2026.",
+      "credit": "Daiei Onoguchi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "type": "h2",
+      "text": "Rejected at birth"
+    },
+    {
+      "type": "p",
+      "text": "Punch was born July 26, 2025. His mother didn’t care for him after he was born, so keepers began raising him by hand the next day. To give him something to hold onto, they gave him an orange IKEA Djungelskog orangutan plush, which he dragged everywhere, <a href=\"https://www.timeout.com/tokyo/news/punch-the-famous-monkey-from-ichikawa-zoo-has-passed-away-121126\">Time Out Tokyo reported</a>."
+    },
+    {
+      "type": "p",
+      "text": "The zoo has said its biggest goal, for Punch’s welfare, was to return him to his troop. Keepers raised him inside the monkeys’ indoor quarters so the group would come to see him as one of their own. On Jan. 19, 2026, he began living on Monkey Mountain, the enclosure that houses about 60 macaques."
+    },
+    {
+      "type": "p",
+      "text": "In early February, the zoo shared his story on X under the hashtag #HangInTherePunch. Photos and videos of the tiny monkey hauling his plush around while trying to fit in spread around the world, and on weekends, crowds gathered at Monkey Mountain to see him."
+    },
+    {
+      "type": "image",
+      "src": "news/punch-macaque-plush-ichikawa-3.jpg",
+      "alt": "Punch sits on his stuffed orangutan among bare branches on a concrete floor, holding a twig to his mouth.",
+      "caption": "Punch plays with a twig on his orangutan plush at Ichikawa City Zoo on March 7, 2026.",
+      "credit": "Daiei Onoguchi / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "type": "h2",
+      "text": "Fans, worries and questions"
+    },
+    {
+      "type": "p",
+      "text": "With the fame came concern. In February, a video of an adult monkey dragging Punch went viral. In a statement, zookeepers said the adult was likely the mother of a young macaque Punch had tried to play with, and that she was scolding him. They said no monkey had seriously tried to hurt him and that Punch bounced back quickly."
+    },
+    {
+      "type": "p",
+      "text": "In March, the zoo said it had temporarily separated several monkeys from the troop and that its team of three veterinarians checked the health of Punch and every other animal daily. It <a href=\"https://www.city.ichikawa.lg.jp/uploaded/life/55537_377087_misc.pdf\">rejected claims</a> that it was letting him be bullied to draw visitors, and said that taking Punch out of the troop could leave him unable to ever return to group life."
+    },
+    {
+      "type": "p",
+      "text": "Over the following months, Punch was seen playing with other young monkeys and relying less on his plush. IKEA Japan visited the zoo in February to donate stuffed toys. In July, fans sent him about 2,500 birthday cards, which the zoo put on display. In November, “Punch-kun” was named one of 30 nominees for Japan’s 2026 buzzword of the year."
+    },
+    {
+      "type": "p",
+      "text": "After the news of his death, some people online questioned how the zoo had cared for him, while others warned that the criticism was turning into harassment of his keepers, <a href=\"https://www.jprime.jp/articles/-/45195\">Shukan Josei Prime reported</a>."
+    },
+    {
+      "type": "note",
+      "text": "This story will be updated as Ichikawa City Zoo shares more information, including the cause of death and the date of Punch’s farewell gathering."
+    }
+  ]
+}
