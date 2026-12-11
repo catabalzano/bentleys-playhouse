@@ -5,8 +5,8 @@
   "description": "Verified news about animals in Miami-Dade, Broward and Palm Beach, from Bentley's Playhouse.",
   "sections": [
     {
-      "id": "south-florida",
-      "label": "South Florida"
+      "id": "community",
+      "label": "Community"
     },
     {
       "id": "pawp-culture",
