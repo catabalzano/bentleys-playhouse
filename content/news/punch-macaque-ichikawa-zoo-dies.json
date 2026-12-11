@@ -33,7 +33,14 @@
     },
     {
       "type": "p",
-      "text": "The zoo said Punch died at 12:10 p.m. local time at its animal hospital. Ichikawa Mayor Ko Tanaka shared the news in a video on the city’s official YouTube channel. The exact cause of death is still under investigation, and an outside university is examining him, <a href=\"https://www.nippon.com/ja/articles/-/58802\">according to the city</a>."
+      "text": "The zoo said Punch died at 12:10 p.m. local time at its animal hospital. Ichikawa Mayor Ko Tanaka shared the news in a <a href=\"https://www.youtube.com/watch?v=sOp_B79pn2s\">video on the city’s official YouTube channel</a>. The exact cause of death is still under investigation, and an outside university is examining him, <a href=\"https://www.nippon.com/ja/articles/-/58802\">according to the city</a>."
+    },
+    {
+      "type": "image",
+      "src": "news/punch-ichikawa-mayor-tanaka-video.jpg",
+      "alt": "Ichikawa Mayor Ko Tanaka, in a dark suit and blue tie, holds up a book open to photos of Punch with his orange stuffed orangutan, in front of an Ichikawa City backdrop.",
+      "caption": "Ichikawa Mayor Ko Tanaka holds up photos of Punch as he announces the macaque’s death in a video on the city’s official YouTube channel.",
+      "credit": "Ichikawa City / YouTube"
     },
     {
       "type": "h2",
