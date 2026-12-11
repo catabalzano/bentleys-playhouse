@@ -11,6 +11,10 @@
     {
       "id": "pawp-culture",
       "label": "Pawp Culture"
+    },
+    {
+      "id": "animal-welfare-news",
+      "label": "Animal Welfare News"
     }
   ],
   "standards": [

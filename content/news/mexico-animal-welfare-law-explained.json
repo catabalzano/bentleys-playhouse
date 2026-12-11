@@ -1,0 +1,86 @@
+{
+  "slug": "mexico-animal-welfare-law-explained",
+  "status": "published",
+  "title": "Mexico Passes Its First Animal Welfare Law: Here’s What That Means",
+  "dek": "The new national law recognizes animals as sentient beings, creates a free pet registry and sets fines of up to 234,620 pesos. It still has to be published before it takes effect.",
+  "section": "animal-welfare-news",
+  "tags": [
+    "Mexico",
+    "Animal welfare laws",
+    "Animal cruelty",
+    "Bullfighting",
+    "Pets"
+  ],
+  "writer": "cata-balzano",
+  "date": "2026-12-10",
+  "lead": {
+    "src": "news/mexico-animal-welfare-law-dogs-tepoztlan.jpg",
+    "alt": "Two dogs rest in the window of an adobe house: a brown dog sits up while a black-and-white dog lies across the sill.",
+    "caption": "Two dogs rest in a window in Tepoztlán, Mexico.",
+    "credit": "Blas Cernicchiaro / Unsplash",
+    "focus": "50% 50%",
+    "ratio": "3 / 2"
+  },
+  "seo": {
+    "title": "Mexico’s First Animal Welfare Law, Explained",
+    "description": "Mexico’s new General Law on Animal Welfare recognizes animals as sentient beings, requires pet registration and sets fines of up to 234,620 pesos. Here’s what it does and doesn’t cover."
+  },
+  "notes": "Draft by Claude, Dec. 11 (dated Dec. 10 to match the carousel). Facts from the Dec. 10 carousel, rechecked against Expansión, Publimetro, Diario de Yucatán, Diario de México, La Razón and Infobae. As of Dec. 8 (Infobae) the law was still not published in the DOF. Update when it is. New section 'Animal Welfare News' added to news-settings.json. Bullfight photo is a stock photo taken in Seville, Spain, not Mexico.",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "For the first time, Mexico has a national law that treats animals as what anyone who has ever loved a dog already knows they are: <strong>sentient beings</strong>, able to feel pain, fear and stress."
+    },
+    {
+      "type": "p",
+      "text": "The General Law on Animal Welfare, Care and Protection sailed through Congress with almost no opposition. The Senate passed it 115 to 1 in September, <a href=\"https://politica.expansion.mx/congreso/2026/09/30/que-dice-la-ley-de-bienestar-animal-estas-sanciones-habria\">Expansión reported</a>, and on Nov. 18 the Chamber of Deputies approved it with 470 votes in favor, two abstentions and not a single vote against."
+    },
+    {
+      "type": "p",
+      "text": "There’s a catch, though. The law isn’t in force yet. It still has to be published by President Claudia Sheinbaum in the Diario Oficial de la Federación, Mexico’s official gazette, and it only takes effect 60 days after that. As of this week, that hadn’t happened, <a href=\"https://www.infobae.com/mexico/2026/12/08/urgen-a-publicar-ley-de-bienestar-animal-para-frenar-corridas-de-toros-en-jalisco-es-maltrato-y-es-ilegal-alerta-activista/\">according to Infobae</a>, and animal advocates are pressing her to publish it now."
+    },
+    {
+      "type": "p",
+      "text": "Until now, how well an animal was protected in Mexico depended a lot on where it lived. Each state had its own rules and its own criminal code, and the older federal laws mostly saw animals as resources for health, food production or wildlife management. This law sets one floor for the whole country, and it finally puts into action the constitutional reform that banned animal mistreatment in December 2024."
+    },
+    {
+      "type": "p",
+      "text": "For people with pets, the changes are practical. Owners will be expected to give their animals food, water, shelter, vet care, identification, exercise and socialization, and to have them sterilized. Every pet, whether it was bought or adopted, will have to be listed in a new national registry, which is mandatory and free. Abandoning an animal will be against the law, and so will cosmetic mutilations and selling animals at street markets, known as tianguis, or on public roads."
+    },
+    {
+      "type": "p",
+      "text": "Street dogs and cats get attention too. The law calls for them to be handled humanely, through sterilization, rehabilitation, return and adoption, and for new public animal care centers that offer vaccines, deworming and sterilization."
+    },
+    {
+      "type": "p",
+      "text": "It doesn’t stop at pets. Farm animals must have water, feed, vet care and room to move without overcrowding, they can’t be dragged or hung during transport, and only trained staff may slaughter them. Dog fights are banned nationwide, and so is using animals in protests, TV contests and circuses. Labs can still use animals in research, but they have to justify it, look for alternatives first and answer to ethics committees. The law also covers working, zoo, aquarium and wild animals, and adds animals to disaster and emergency plans."
+    },
+    {
+      "type": "p",
+      "text": "Then there are the penalties. Fines are counted in UMAs, the unit Mexico uses for fines and fees, and they range from 50 to 2,000 UMAs depending on the offense. With one UMA worth 117.31 pesos this year, that works out to roughly <strong>5,865 to 234,620 pesos</strong>, as <a href=\"https://www.publimetro.com.mx/nacional/2026/09/30/tienes-perro-o-gato-esto-cambiaria-con-la-nueva-ley-de-bienestar-animal/\">Publimetro</a> and <a href=\"https://www.yucatan.com.mx/mexico/2026/11/18/diputados-aprueban-ley-de-bienestar-animal-con-multas-de-hasta-234-mil-pesos.html\">Diario de Yucatán</a> reported."
+    },
+    {
+      "type": "p",
+      "text": "A fine may not be the end of it. Abusers can be held under administrative arrest for up to 36 hours, lose the animals involved and be made to pay for the animal’s recovery, from vet visits and medicine to surgery and rehabilitation. Businesses that keep animals can be shut down, temporarily or for good, and lose their permits. Offenders can also land on a national registry for one to five years, which bars them from public animal-related programs and permits. All of this applies whether or not the abuse is also prosecuted as a crime."
+    },
+    {
+      "type": "image",
+      "src": "news/mexico-animal-welfare-law-bullfight-stock.jpg",
+      "alt": "A black bull with banderillas in its back charges a bullfighter’s pink cape in a bullring.",
+      "caption": "Stock photo of a bullfight, taken in Seville, Spain.",
+      "credit": "Paul Kenny McGrath / Unsplash"
+    },
+    {
+      "type": "p",
+      "text": "Not everyone is celebrating everything in it. The law does not ban bullfights, cockfights, jaripeos or charrería. Lawmakers left those to each state, <a href=\"https://www.diariodemexico.com/mi-nacion/avalan-diputados-ley-general-bienestar-animal-impone-multas-corridas-toros-seguiran\">Diario de México reported</a>, though the law does say any show with animals has to follow animal welfare rules. Advocates have flagged other gaps as well: fish are mostly left out, there’s no cap on how many hours working animals can be made to work, and enforcement will depend heavily on regular people reporting abuse."
+    },
+    {
+      "type": "p",
+      "text": "Once the law is published, the 60-day clock starts. States will then have a year to bring their own laws in line, while authorities write the detailed rules and set up the pet and offender registries."
+    },
+    {
+      "type": "note",
+      "text": "We’ll update this story when the law is published in the Diario Oficial de la Federación."
+    }
+  ]
+}
