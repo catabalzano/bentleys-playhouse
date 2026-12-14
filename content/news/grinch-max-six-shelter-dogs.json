@@ -17,7 +17,7 @@
     "title": "",
     "description": ""
   },
-  "notes": "Draft by Claude, Dec. 13. Facts checked against American Humane’s report on the film. Before publishing: Cata to confirm the personal opening line, pick the lead and inline photos (with credits), and add the slide 5 photo credit if used.",
+  "notes": "Draft by Claude, Dec. 13. Facts checked against American Humane’s report on the film. Before publishing: Cata to confirm the personal opening line, pick the lead and inline photos (with credits), and add the slide 5 photo credit if used. Dec. 13 update: AP style pass; added Bustle as the outlet link (SEO rule).",
   "blocks": [
     {
       "type": "p",
@@ -29,7 +29,7 @@
     },
     {
       "type": "p",
-      "text": "Their names were Kelly, Chip, Topsy, Stella, Zelda and Bo, and every one came from a shelter. Trainer Roger Schumacher found them at local pounds and spent about three and a half months preparing them before cameras rolled, according to <a href=\"https://www.americanhumane.org/production/how-the-grinch-stole-christmas/\">American Humane</a>, which monitored the animals on set."
+      "text": "Their names were Kelly, Chip, Topsy, Stella, Zelda and Bo, and every one came from a shelter, <a href=\"https://www.bustle.com/articles/122257-6-reasons-why-the-real-star-of-how-the-grinch-stole-christmas-is-max-the-dog\">Bustle reported</a>. Trainer Roger Schumacher found them at local pounds and spent about 3½ months preparing them before cameras rolled, according to <a href=\"https://www.americanhumane.org/production/how-the-grinch-stole-christmas/\">American Humane</a>, which monitored the animals on set."
     },
     {
       "type": "p",
