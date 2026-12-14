@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ctx, ROOT, CONTENT, esc, href, asset, fmtDate, logo, apTitle } from './core.mjs';
 import { ico } from './news-icons.mjs';
-import { esc as _esc, inline, caption, blocksHtml as renderBlocks, standards as renderStandards, support as renderSupport, shareRail as renderShare, writerBox as renderWriter, socIcons, leadFigure } from './news-render.mjs';
+import { esc as _esc, inline, caption, blocksHtml as renderBlocks, standards as renderStandards, support as renderSupport, shareRail as renderShare, writerBox as renderWriter, socIcons, leadFigure, FOLLOW } from './news-render.mjs';
 export { embedKind, tagSlug } from './news-render.mjs';
 
 // ---------- data ----------
@@ -250,6 +250,7 @@ export function articlePage(N, s, events) {
         <div class="bp-body" data-bp-body>
 ${blocksHtml(N, s)}
 ${s.correction ? `<p class="bp-note"><em><strong>Correction:</strong> ${inline(s.correction)}</em></p>` : ''}
+${FOLLOW}
         </div>
       </div>
       <footer class="bp-foot">

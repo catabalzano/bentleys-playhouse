@@ -12,6 +12,8 @@ export function apDate(iso) {
 }
 export const tagSlug = (t) => String(t).toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/** Call to action under every article (Cata, Dec. 13, 2026). */
+export const FOLLOW = '<p class="bp-follow">Follow us on Instagram <a href="https://www.instagram.com/bentleysplayhouse/" target="_blank" rel="noopener">@bentleysplayhouse</a></p>';
 const EMBEDS = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', x: 'X', tiktok: 'TikTok', threads: 'Threads' };
 export function embedKind(url) {
   const u = String(url || '');
@@ -133,7 +135,7 @@ export function previewArticle(s, w, settings, R) {
   </header>
   <div class="bp-cols"><div class="bp-main">
     ${leadFigure(s.lead, R)}
-    <div class="bp-read">${shareRail(url, s.title || '')}<div class="bp-body" data-bp-body>${blocksHtml(s.blocks, R)}${s.correction ? `<p class="bp-note"><em><strong>Correction:</strong> ${inline(s.correction)}</em></p>` : ''}</div></div>
+    <div class="bp-read">${shareRail(url, s.title || '')}<div class="bp-body" data-bp-body>${blocksHtml(s.blocks, R)}${s.correction ? `<p class="bp-note"><em><strong>Correction:</strong> ${inline(s.correction)}</em></p>` : ''}${FOLLOW}</div></div>
     <footer class="bp-foot">${(s.tags || []).length ? `<div class="bp-tags"><span class="bp-tags__k">Read more about:</span><ul>${s.tags.map((t) => `<li><a href="#">${esc(t)}</a></li>`).join('')}</ul></div>` : ''}${w.name ? writerBox(w, R) : ''}</footer>
   </div></div>
   ${standards(settings.standards, 'bp-standards--article', 'bp-std-h-p')}
