@@ -17,7 +17,7 @@
     "title": "",
     "description": ""
   },
-  "notes": "Draft by Claude, Dec. 13. Facts checked against American Humane’s report on the film. Before publishing: Cata to confirm the personal opening line, pick the lead and inline photos (with credits), and add the slide 5 photo credit if used. Dec. 13 update: AP style pass; added Bustle as the outlet link (SEO rule).",
+  "notes": "Draft by Claude, Dec. 13. Facts checked against American Humane’s report on the film. Before publishing: Cata to confirm the personal opening line, pick the lead and inline photos (with credits), and add the slide 5 photo credit if used. Dec. 13 update: AP style pass; added Bustle as the outlet link (SEO rule). Photos added Dec. 13 from the carousel (credit Universal Pictures per Cata; the four-dogs photo looks like a press/event shot, source unconfirmed). IMDb stills with Jim Carrey as the Grinch: Cata adds herself.",
   "blocks": [
     {
       "type": "p",
@@ -28,6 +28,13 @@
       "text": "Turns out, he couldn’t. Max was six dogs."
     },
     {
+      "type": "image",
+      "src": "news/max-grinch-four-dogs.jpg",
+      "alt": "Four shaggy golden dogs in matching antler headpieces and red harnesses sit in a row on a colorful set.",
+      "caption": "Four of the six dogs who played Max, all in costume.",
+      "credit": "Universal Pictures"
+    },
+    {
       "type": "p",
       "text": "Their names were Kelly, Chip, Topsy, Stella, Zelda and Bo, and every one came from a shelter, <a href=\"https://www.bustle.com/articles/122257-6-reasons-why-the-real-star-of-how-the-grinch-stole-christmas-is-max-the-dog\">Bustle reported</a>. Trainer Roger Schumacher found them at local pounds and spent about 3½ months preparing them before cameras rolled, according to <a href=\"https://www.americanhumane.org/production/how-the-grinch-stole-christmas/\">American Humane</a>, which monitored the animals on set."
     },
@@ -36,8 +43,22 @@
       "text": "Each pup had a specialty. Kelly and Chip were the leads, with Kelly handling most of the stunts and Chip hanging from a handle in the mailroom scene. Bo pulled the sleigh. Topsy took every scratching scene. Stella barked and backed up on cue, and Zelda mastered that famous sitting scoot. (Yes, that one.)"
     },
     {
+      "type": "image",
+      "src": "news/max-grinch-antler-snow.jpg",
+      "alt": "A shaggy dog with a single white antler tied to its head looks into the camera as snow falls.",
+      "caption": "Max in his antler headpiece as snow falls.",
+      "credit": "Universal Pictures"
+    },
+    {
       "type": "p",
       "text": "The production thought about their comfort, too. The dogs got used to the actors’ makeup and costumes during training, and Max’s floppy ears and antlers were a lightweight headpiece. When the Grinch lunges at Max, the dog’s part was filmed separately so nobody got scared."
+    },
+    {
+      "type": "image",
+      "src": "news/max-grinch-snow-cave.jpg",
+      "alt": "A small golden dog stands in deep snow beside a giant, monster-faced sleigh on a rocky, icy mountainside.",
+      "caption": "A wide shot of Max in the snow, beside the Grinch’s sleigh.",
+      "credit": "Universal Pictures"
     },
     {
       "type": "p",
@@ -56,5 +77,13 @@
       "url": "https://www.instagram.com/p/Dg6PnGtCP3I/",
       "caption": "Swipe through our carousel on the six shelter dogs who played Max."
     }
-  ]
+  ],
+  "lead": {
+    "src": "news/max-grinch-red-nose.jpg",
+    "alt": "A shaggy golden dog playing Max wears a reindeer antler headpiece and a round red nose in a dim, snowy set.",
+    "caption": "Max in his antler and red nose in “How the Grinch Stole Christmas” (2000).",
+    "credit": "Universal Pictures",
+    "focus": "40% 50%",
+    "ratio": "3 / 2"
+  }
 }
