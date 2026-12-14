@@ -1,0 +1,11 @@
+{
+  "slug": "bentleys-playhouse-editorial",
+  "name": "Bentley’s Playhouse Editorial",
+  "role": "The Playhouse Post",
+  "photo": "news/editorial-logo.jpg",
+  "photoFocus": "50% 50%",
+  "bio": "Bentley’s Playhouse is a volunteer-run dog rescue in Miami, founded in 2022. The Playhouse Post is our news desk for animal lovers: we research and verify every story, link to our sources and update stories when new information comes out.",
+  "social": {
+    "instagram": "https://www.instagram.com/bentleysplayhouse/"
+  }
+}
