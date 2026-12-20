@@ -2175,3 +2175,7 @@ html.search-open { overflow: hidden; }
   .nav__search .search-btn .icon { width: 20px; height: 20px; color: var(--blue-deep, #2F45C8); }
   .nav__search .search-btn__txt { display: inline; }
 }
+/* Phones: the open menu starts below the hanging logo badge, so the logo never covers Search (Cata, Dec. 20, 2026) */
+@media (max-width: 600px) {
+  .nav { margin-top: calc(var(--badge-hang) + 1.4rem); }
+}
