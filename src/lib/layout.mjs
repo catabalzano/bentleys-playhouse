@@ -26,7 +26,7 @@ function donateLink(cls = 'btn btn--donate') {
 // Site search: a cream sticker button (beside Donate on desktop, between Donate and Menu on phones)
 // that opens a full-screen search. Works with site.js + /search.json; without JS the button stays hidden.
 function searchBtn(cls) {
-  return `<button type="button" class="search-btn ${cls}" data-search-open aria-haspopup="dialog" aria-controls="site-search" hidden>${icon('search', { size: 22 })}<span class="visually-hidden">Search the site</span></button>`;
+  return `<button type="button" class="search-btn ${cls}" data-search-open aria-haspopup="dialog" aria-controls="site-search" hidden>${icon('search', { size: 22 })}<span class="visually-hidden">Search the site</span><span class="search-btn__txt" aria-hidden="true">Search</span></button>`;
 }
 const SEARCH_POPULAR = [['Emergency Steps', 'get-help/emergency/'], ['Adopt a Dog', 'adopt-foster/'], ['Foster', 'applications/foster/'], ['Events', 'events/'], ['Submit a Tip', 'submit-a-tip/']];
 function searchDialog() {

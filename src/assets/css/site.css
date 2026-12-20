@@ -2165,3 +2165,13 @@ html.search-open { overflow: hidden; }
   .header__search svg { width: 19px; height: 19px; }
   .menu-btn svg { width: 28px; height: 28px; }
 }
+.search-btn__txt { display: none; }
+/* Phones: search lives inside the menu (first row), not in the blue bar, so the header is less crowded (Cata, Dec. 20, 2026) */
+@media (max-width: 600px) {
+  .header__search { display: none !important; }
+  .nav__search { display: block !important; order: -1; margin: 0 0 .3rem; }
+  .nav__search .search-btn { display: flex; align-items: center; gap: .6rem; width: 100%; height: auto; padding: .85rem 1rem; border-radius: var(--r-sm); background: var(--paper); color: var(--ink); box-shadow: none; transform: none; font: 700 1.1rem var(--font-body); text-align: left; }
+  .nav__search .search-btn:hover { transform: none; box-shadow: none; background: var(--tint-blue); }
+  .nav__search .search-btn .icon { width: 20px; height: 20px; color: var(--blue-deep, #2F45C8); }
+  .nav__search .search-btn__txt { display: inline; }
+}
