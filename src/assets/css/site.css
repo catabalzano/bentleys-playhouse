@@ -2157,3 +2157,11 @@ html.search-open { overflow: hidden; }
 @media (max-width: 900px) { .rl-grid { grid-template-columns: 1fr; gap: 28px; } .rl-aside { position: static; } .rl-actions { display: grid; } .rl-actions .btn { justify-content: center; } .rl-card--dl { display: none; } .rl-ag { grid-template-columns: 1fr 1fr; } .rl-mg { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .rl-ag { grid-template-columns: 1fr; } .rl-assets { padding: 1.4rem; } .rl-hero img { aspect-ratio: 4 / 3; } }
 @media print { .rl-actions, .rl-aside, .rl-more, .rl-at__dl { display: none !important; } .rl-grid { display: block; } }
+/* Phones: a lighter header, so the logo, Donate, search and menu have room to breathe (Cata, Dec. 20, 2026) */
+@media (max-width: 600px) {
+  .header__donate { min-height: 38px; padding-inline: .9rem; font-size: .92rem; gap: .35rem; box-shadow: 2px 2px 0 var(--gold); }
+  .header__donate svg { width: 15px; height: 15px; }
+  .header__search { width: 38px; height: 38px; box-shadow: 3px 3px 0 var(--gold); }
+  .header__search svg { width: 19px; height: 19px; }
+  .menu-btn svg { width: 28px; height: 28px; }
+}
