@@ -109,6 +109,12 @@ a.bp-sec:hover { text-decoration: underline; text-underline-offset: .2em; }
 .bp-fig--narrow { max-width: 480px; margin-left: auto; margin-right: auto; }
 .bp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .bp-embed { max-width: 658px; margin: 32px auto; }
+/* Center social embeds and let them run a bit wider than the platforms' 540px default */
+.bp-embed > [data-bp-embed] { display: flex; flex-direction: column; align-items: center; }
+.bp-embed .instagram-media, .bp-embed iframe.instagram-media, .bp-embed .text-post-media, .bp-embed iframe { margin-left: auto !important; margin-right: auto !important; }
+.bp-embed .instagram-media, .bp-embed iframe.instagram-media { width: 100% !important; max-width: 620px !important; }
+.bp-embed .twitter-tweet, .bp-embed .tiktok-embed { margin-left: auto !important; margin-right: auto !important; }
+.bp-embed .bp-caption { text-align: center; }
 .bp-embed__ph { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 120px; border: 1px solid var(--rule); border-radius: var(--r-box); background: var(--box); font: 700 14px/1 var(--font-meta); color: var(--ink); text-decoration: none !important; }
 .bp-see { position: relative; display: flex; align-items: center; gap: 30px; padding: 20px; margin: 0 0 30px; border: 1px solid var(--rule); border-radius: var(--r-box); background: var(--box); }
 .bp-see__k { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; height: 22px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--box); font: 600 10px/1 var(--font-meta); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }

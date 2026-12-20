@@ -367,10 +367,20 @@ export function library(data) {
 }
 
 // ============ ARTICLE ============
+// Numbered steps with a scannable QR code and a tap-friendly button each (Pawventures guide, Dec 20).
+// Put {{steps}} in the article body where they should go; list them under `steps:` in the front matter.
+function qrSteps(steps) {
+  return `\n\n<ol class="qr-steps" role="list">${steps.map((s, i) => `<li class="qr-step">
+  <div class="qr-step__txt"><p class="qr-step__n">Step ${i + 1} of ${steps.length}</p><h3 class="qr-step__h">${esc(s.title)}</h3><p>${mdInline(s.text)}</p>
+  <a class="btn btn--small btn--primary no-print" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.cta)}${icon('arrow', { size: 18 })}<span class="visually-hidden"> (${ctx.t('externalLink')})</span></a></div>
+  <figure class="qr-step__qr"><img src="${asset(s.qr)}" alt="QR code: ${esc(s.cta)}" width="174" height="174" loading="lazy"><figcaption>${esc(s.scan || 'Scan with your phone camera')}</figcaption></figure>
+</li>`).join('')}</ol>\n\n`;
+}
+
 export function article(a, data) {
   const cat = ctx.categories.find((c) => c.id === a.category);
   const related = (a.related || []).map((slug) => data.items.find((i) => i.slug === slug)).filter(Boolean);
-  const { intro, sections: secs } = sections(a.body);
+  const { intro, sections: secs } = sections(a.steps ? a.body.replace('{{steps}}', qrSteps(a.steps)) : a.body);
   return `
 <article>
   <header class="page-head page-head--article${a.cover ? ' has-cover' : ''}">
