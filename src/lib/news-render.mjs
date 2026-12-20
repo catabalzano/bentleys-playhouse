@@ -128,7 +128,7 @@ export function previewArticle(s, w, settings, R) {
   const url = `${R.siteUrl}/news/${s.slug || 'preview'}/`;
   return `<div class="bp-news" data-bp-preview><div class="bp-page"><article class="bp-article">
   <header class="bp-head">
-    <div class="bp-head__top"><a class="bp-home" href="#">${esc(settings.name || 'The Playhouse Post')}</a><span class="bp-home__sep" aria-hidden="true">›</span><span class="bp-sec">${esc(sec.label)}</span>${s.status !== 'published' ? '<span class="bp-draft">Draft · not on the live site</span>' : ''}</div>
+    <div class="bp-head__top"><a class="bp-home" href="#" aria-label="Back to ${esc(settings.name || 'The Playhouse Post')}"><span class="bp-home__arrow" aria-hidden="true">←</span>Back</a><span class="bp-home__sep" aria-hidden="true"></span><span class="bp-sec">${esc(sec.label)}</span>${s.status !== 'published' ? '<span class="bp-draft">Draft · not on the live site</span>' : ''}</div>
     <h1 class="bp-h1">${esc(s.title || 'Headline goes here')}</h1>
     ${s.dek ? `<p class="bp-dek">${esc(s.dek)}</p>` : ''}
     <div class="bp-byrow"><p class="bp-by">By <span class="bp-by__w"><a class="bp-by__name" href="#">${esc(w.name)}</a></span><span class="bp-by__dot" aria-hidden="true">·</span><time datetime="${esc(s.date || '')}">${apDate(s.date)}</time></p></div>

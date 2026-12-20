@@ -237,7 +237,7 @@ export function articlePage(N, s, events) {
 <div class="bp-page">
 <article class="bp-article">
   <header class="bp-head">
-    <div class="bp-head__top"><a class="bp-home" href="${href('news/')}">${esc(S.name)}</a><span class="bp-home__sep" aria-hidden="true">›</span>${secLink(S, s)}${draftChip(s, true)}</div>
+    <div class="bp-head__top"><a class="bp-home" href="${href('news/')}" aria-label="Back to ${esc(S.name)}"><span class="bp-home__arrow" aria-hidden="true">←</span>Back</a><span class="bp-home__sep" aria-hidden="true"></span>${secLink(S, s)}${draftChip(s, true)}</div>
     <h1 class="bp-h1">${esc(s.title)}</h1>
     ${s.dek ? `<p class="bp-dek">${esc(s.dek)}</p>` : ''}
     <div class="bp-byrow"><p class="bp-by">By <span class="bp-by__w"><a class="bp-by__name" href="${href(`news/writers/${w.slug}/`)}">${esc(w.name)}</a><button type="button" class="bp-heart" aria-label="More about ${esc(w.name)}" aria-expanded="false" aria-controls="bp-wcard-${w.slug}" data-bp-heart>${ico('heart', 12)}</button></span><span class="bp-by__dot" aria-hidden="true">·</span><time datetime="${s.date}">${fmtDate(s.date)}</time>${s.updated ? ` <span class="bp-by__dot" aria-hidden="true">·</span>Updated <time datetime="${s.updated}">${fmtDate(s.updated)}</time>` : ''}</p>${writerCard(N, s, w)}</div>
