@@ -2185,3 +2185,14 @@ html.search-open { overflow: hidden; }
   .nav.is-open .nav__donate { display: block; order: 99; margin: .6rem 0 .2rem; }
   .nav__donate .btn--donate { width: calc(100% - 4px); justify-content: center; min-height: 52px; font-size: 1.1rem; border-radius: var(--r-sm); }
 }
+/* Phones: the open menu starts with one row, a shorter Donate button and a round search button beside it (Cata, Dec. 20, 2026) */
+@media (max-width: 600px) {
+  .nav.is-open .nav__list { flex-direction: row; flex-wrap: wrap; }
+  .nav.is-open .nav__list > li { flex: 0 0 100%; }
+  .nav.is-open .nav__list > .nav__donate { order: -2; flex: 1 1 0; margin: 0 0 .5rem; }
+  .nav.is-open .nav__list > .nav__search { order: -1; flex: 0 0 52px; margin: 0 0 .5rem .6rem; }
+  .nav__search .search-btn { width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; background: var(--paper); box-shadow: 3px 3px 0 var(--gold); }
+  .nav__search .search-btn:hover { background: var(--paper); box-shadow: 4px 4px 0 var(--gold); }
+  .nav__search .search-btn__txt { display: none; }
+  .nav__donate .btn--donate { width: 100%; min-height: 52px; }
+}
