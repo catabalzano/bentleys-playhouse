@@ -14,6 +14,9 @@ export const LOCATIONS = {
 };
 const FILTER_GROUPS = [['all', 'Everywhere'], ['rescue', 'Rescues'], ['mdas', 'MDAS (Doral & Medley)'], ['broward', 'Broward shelter'], ['family', 'Families rehoming'], ['foster', 'In foster']];
 const locGroup = (t = 'other') => (t.startsWith('mdas') ? 'mdas' : t);
+// Pawventures (MDAS day-out program, pickup in Doral): linked from the page, MDAS Doral cards and their detail view (Cata, Dec 20)
+const PV = 'resources/pawventures/';
+const isDoral = (d) => d.loc.type === 'mdas-doral';
 
 // Image paths from the admin look like "/assets/img/pawsome/x.webp"; older ones may be bare filenames.
 export const img = (p, folder = 'img/pawsome/') => (!p ? '' : /^https?:/.test(p) ? p : asset(p.replace(/^\/?assets\//, '').replace(/^(?!img\/|uploads\/)/, folder)));
@@ -49,7 +52,7 @@ export function ppCard(d, { headingLevel = 'h3' } = {}) {
       <span class="pp-card__body">
         <${H} class="pp-card__name">${esc(d.name)}</${H}>
         <span class="pp-card__facts">${facts(d)}</span>
-        <span class="pp-card__chips">${locBadge(d)}${d.needs === 'foster' ? '<span class="pp-chip">Needs a foster</span>' : d.needs === 'both' ? '<span class="pp-chip">Adopt or foster</span>' : ''}</span>
+        <span class="pp-card__chips">${locBadge(d)}${isDoral(d) && d.status !== 'adopted' ? '<span class="pp-chip pp-chip--pv">Ask about a Pawventure</span>' : ''}${d.needs === 'foster' ? '<span class="pp-chip">Needs a foster</span>' : d.needs === 'both' ? '<span class="pp-chip">Adopt or foster</span>' : ''}</span>
         <span class="pp-card__cta">${d.status === 'adopted' ? `Home since ${esc(fmtDate(d.adoptedDate || d.featuredWeek))}` : `Meet ${esc(d.name)}`} ${icon('arrow', { size: 18 })}</span>
       </span>
     </a>
@@ -188,6 +191,7 @@ export function ppDetail(d, { headingLevel = 'h2', standalone = false } = {}) {
       ${d.loc.name && d.loc.meta.long && d.loc.type !== 'rescue' ? `<p class="pp-where__sub">${esc(d.loc.meta.long)}</p>` : ''}
       ${/^https?:\/\//.test(d.loc.url || '') ? `<p class="pp-where__sub"><a href="${esc(d.loc.url)}" target="_blank" rel="noopener">${esc(/instagram\.com/.test(d.loc.url) ? '@' + d.loc.url.replace(/\/+$/, '').split('/').pop() + ' on Instagram' : d.loc.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} ↗</a></p>` : ''}
       ${(() => { const ids = [d.loc.animalId, d.loc.animalId2].filter(Boolean); const bits = [d.loc.city, ids.length > 1 ? 'Animal IDs ' + ids.join(' and ') : ids.length ? 'Animal ID ' + ids[0] : ''].filter(Boolean); return bits.length ? `<p class="pp-where__sub">${bits.map(esc).join(' · ')}</p>` : ''; })()}
+      ${isDoral(d) && d.status !== 'adopted' ? `<p class="pp-where__pv">${paw()}<span>Not ready to adopt? Ask MDAS if ${esc(d.pair ? 'they' : d.name)} can go on a Pawventure, a day out with you. <a href="${href(PV)}">How Pawventures work</a></span></p>` : ''}
       ${d.status !== 'adopted' ? adoptPanel(d, HC) : `<p class="pp-where__sub">${esc(d.name)} found a home. Thank you to everyone who shared!</p>`}
     </div>
     <div class="pp-share">
@@ -278,10 +282,17 @@ export function pawsomePage(pooches) {
     <span class="pp-filters__label">Good with</span>${['kids', 'dogs', 'cats'].map((k) => `<button type="button" class="chip" data-pp-good="${k}" aria-pressed="false">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     <p class="pp-count" role="status"><span data-pp-count>${live.length}</span> shown</p>
   </div>
+  ${live.some(isDoral) ? `<aside class="pp-pv" aria-label="Pawventures">${paw()}<p><strong>Can't adopt yet?</strong> Some of these pups live at Miami-Dade Animal Services in Doral. You can take a shelter dog out for the day on a Pawventure.</p><a class="btn btn--small btn--primary" href="${href(PV)}">How Pawventures work ${icon('arrow', { size: 18 })}</a></aside>` : ''}
   <div class="pp-grid" data-pp-grid>${live.map((d) => ppCard(d, { headingLevel: 'h2' })).join('')}</div>
   <p class="pp-empty" data-pp-empty hidden>No pups match those filters this week. Try fewer filters.</p>
 
   ${adopted.length ? `<section class="pp-happy" aria-labelledby="happy-h"><h2 id="happy-h" class="section-h">Happy Tails</h2><p>Featured here, and now home. Thank you for sharing!</p><div class="pp-grid pp-grid--happy">${adopted.map((d) => ppCard(d)).join('')}</div></section>` : ''}
+
+  <section class="pp-submit pp-submit--pv" aria-labelledby="pv-h">
+    <div><h2 id="pv-h" class="section-h">Take a Shelter Pup Out for the Day</h2>
+    <p>Not ready to adopt or foster? Miami-Dade Animal Services' Pawventures program lets you borrow a shelter dog for a walk, a park visit or a whole day out, then bring them back. It's a break for the dog and a chance for you to see who they are outside the kennel.</p></div>
+    <div class="btn-row">${button('Read the Pawventures guide', PV, { ic: 'paw' })}</div>
+  </section>
 
   <section class="pp-submit" id="submit" aria-labelledby="submit-h">
     <div><h2 id="submit-h" class="section-h">Know a Pup Who Needs a Spotlight?</h2>

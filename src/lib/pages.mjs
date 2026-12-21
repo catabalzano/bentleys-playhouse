@@ -3,6 +3,7 @@ import {
   breadcrumb, sourcesList, icon, paw, pawTrail, fmtDate, strip, slugify, isEmptyBody, logo,
 } from './core.mjs';
 import { mdasBlock } from './pages2.mjs';
+import { flatIcon } from './flat-icons.mjs';
 import { socialButtons } from './layout.mjs';
 import { doodle } from './doodles.mjs';
 import { confusedBentley } from './confused.mjs';
@@ -174,10 +175,10 @@ ${fenixPanel('ember')}
     <p class="eyebrow">${tag('Get involved', 'violet')}</p>
     <h2 id="ways-h" class="section-h">Small Things That Make a Big Difference</h2>
     <ul class="ways" role="list">
-      <li class="way"><span class="way__icon">${icon('share')}</span><h3>Share What Helps</h3><p>Pass a guide to a neighbor, or share a lost or found post in your area.</p><a href="${href('get-involved/#share')}">How to share well</a></li>
-      <li class="way"><span class="way__icon">${icon('hands')}</span><h3>Lend a Hand</h3><p>Tell us about your time and skills, from transport to photography.</p><a href="${href('get-involved/#volunteer')}">Volunteer interest</a></li>
-      <li class="way"><span class="way__icon">${icon('home')}</span><h3>Open Your Home</h3><p>Fostering gives a dog a quiet place to heal while they wait for family.</p><a href="${href('adopt-foster/#fostering')}">What fostering involves</a></li>
-      <li class="way"><span class="way__icon">${icon('gift')}</span><h3>Send Supplies</h3><p>Food, bedding and enrichment toys keep rehab going.</p><a href="${href('get-involved/#supplies')}">Supply donations</a></li>
+      <li class="way"><span class="way__icon way__icon--flat">${flatIcon('share', 52)}</span><h3>Share What Helps</h3><p>Pass a guide to a neighbor, or share a lost or found post in your area.</p><a href="${href('get-involved/#share')}">How to share well</a></li>
+      <li class="way"><span class="way__icon way__icon--flat">${flatIcon('hands', 52)}</span><h3>Lend a Hand</h3><p>Tell us about your time and skills, from transport to photography.</p><a href="${href('get-involved/#volunteer')}">Volunteer interest</a></li>
+      <li class="way"><span class="way__icon way__icon--flat">${flatIcon('home', 52)}</span><h3>Open Your Home</h3><p>Fostering gives a dog a quiet place to heal while they wait for family.</p><a href="${href('adopt-foster/#fostering')}">What fostering involves</a></li>
+      <li class="way"><span class="way__icon way__icon--flat">${flatIcon('gift', 52)}</span><h3>Send Supplies</h3><p>Food, bedding and enrichment toys keep rehab going.</p><a href="${href('get-involved/#supplies')}">Supply donations</a></li>
     </ul>
   </div>
 </section>

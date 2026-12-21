@@ -2,6 +2,10 @@
 cover: pawventures.jpg
 coverAlt: "A brindle shelter dog in a pink harness lying on a cafe patio with a blue spiky ball"
 coverCredit: "Cata Balzano"
+sharePhoto: "assets/img/covers/pawventures-share.jpg"
+shareLayout: photo-label
+shareCredit: "Samson Katt on Pexels"
+shareKicker: "Free guide"
 title: "Pawventures: Take a Shelter Dog Out for the Day"
 seoTitle: "Pawventures Miami: Take a Shelter Dog Out for the Day"
 category: adopt-foster
