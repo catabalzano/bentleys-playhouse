@@ -118,7 +118,11 @@ export function shareRail(url, title) {
 }
 
 export function leadFigure(L, R) {
-  return L && L.src ? `<figure class="bp-lead"><img src="${R.W(L.src, 1200)}" srcset="${R.srcset(L.src)}" sizes="(max-width: 767px) 100vw, (max-width: 900px) 92vw, 770px" alt="${esc(L.alt || '')}" style="object-position:${esc(L.focus || '50% 50%')};aspect-ratio:${esc(L.ratio || '3 / 2')}" fetchpriority="high">${caption(L)}</figure>` : '';
+  if (!(L && L.src)) return '';
+  // Optional round inset photo in the top-right corner of the lead (white ring + gold offset shadow).
+  const inset = L.inset ? `<img class="bp-lead__inset" src="${R.W(L.inset, 600)}" alt="${esc(L.insetAlt || '')}" style="object-position:${esc(L.insetFocus || '50% 50%')}" loading="eager">` : '';
+  const credit = [L.credit, L.inset && L.insetCredit ? `circle photo: ${L.insetCredit}` : ''].filter(Boolean).join('; ');
+  return `<figure class="bp-lead"><div class="bp-lead__wrap"><img src="${R.W(L.src, 1200)}" srcset="${R.srcset(L.src)}" sizes="(max-width: 767px) 100vw, (max-width: 900px) 92vw, 770px" alt="${esc(L.alt || '')}" style="object-position:${esc(L.focus || '50% 50%')};aspect-ratio:${esc(L.ratio || '3 / 2')}" fetchpriority="high">${inset}</div>${caption({ caption: L.caption, credit })}</figure>`;
 }
 
 /** The story itself (headline to the writer box), for the admin preview. The site build uses the same pieces. */

@@ -389,6 +389,10 @@
         { k: 'lead.caption', label: 'Caption', type: 'text', wide: true, hint: 'Say what the photo shows. If it\'s a stock photo, say so.' },
         { k: 'lead.credit', label: 'Photo credit', hint: 'e.g. "Paul Harrison / Pexels" or "Bentley’s Playhouse"' },
         { k: 'lead.alt', label: 'Photo description (for screen readers)', wide: true },
+        { k: 'lead.inset', label: 'Circle photo (optional)', type: 'image', max: 1600, hint: 'A small round photo in the top-right corner of the lead photo, with a white ring and gold shadow. Square photos work best. Leave empty for no circle.' },
+        { k: 'lead.insetFocus', label: 'Frame the circle photo', type: 'focus', src: 'lead.inset', wide: true, hint: 'Tap the most important part so it stays inside the circle.' },
+        { k: 'lead.insetCredit', label: 'Circle photo credit', hint: 'e.g. "Pexels" or "The White House". Shows after the lead photo credit.' },
+        { k: 'lead.insetAlt', label: 'Circle photo description (for screen readers)', wide: true },
       ]],
       ['Story text', [
         { k: 'blocks', label: 'The story', type: 'blocks', wide: true, hint: 'Each box is a paragraph or element. Paste a whole article into the first box and it splits into paragraphs. Select words and use B, I or 🔗 for bold, italics and links.' },
