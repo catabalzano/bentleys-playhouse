@@ -1,0 +1,141 @@
+{
+  "slug": "farm-bill-2026-what-it-means-for-animals",
+  "status": "published",
+  "title": "Farm Bill Heads to Trump’s Desk: What It Means for Animals",
+  "dek": "The first full five-year farm bill since 2018 bans betting on animal fights, requires health certificates for every imported dog and opens a path out of federal labs. Here’s what’s in it, and what was left out.",
+  "section": "animal-rights",
+  "tags": [
+    "Farm Bill",
+    "Animal welfare laws",
+    "Animal fighting",
+    "Dog imports",
+    "Research animals"
+  ],
+  "writer": "bentleys-playhouse-editorial",
+  "date": "2026-12-22",
+  "lead": {
+    "src": "news/farm-bill-2026-lead.jpg",
+    "alt": "A brown pit bull with a chain collar and leash lies on pavement, looking to the side. An inset circle shows the dome of the U.S. Capitol under a blue sky.",
+    "caption": "The 2026 farm bill bans betting on animal fights, the money behind dogfighting rings. Inset: the U.S. Capitol.",
+    "credit": "Pexels",
+    "focus": "50% 40%",
+    "ratio": "3 / 2"
+  },
+  "seo": {
+    "title": "The 2026 Farm Bill and Animals, Explained",
+    "description": "What the 2026 farm bill means for animals: a ban on betting on animal fights, health certificates for every imported dog, adoption of federal research animals, pet care grants, and what was left out."
+  },
+  "notes": "Draft by Claude, Dec. 22. Facts from the Dec. 22 carousel (see project doc claude/farm-bill-carousel.md): AP via ABC7, Senate Ag section-by-section, USDA APHIS, Pet Advocacy Network, NAVS, Humane World for Animals, Animal Wellness Action. Not signed as of Dec. 22. Update when Trump signs. Dec. 22: lead photo changed to pit bull + Capitol inset (Cata); h2 headings added; three-dogs photo moved into the body; Instagram carousel embedded.",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Congress has sent President Donald Trump the first full five-year farm bill since 2018, and alongside crop insurance and food assistance it carries a set of changes that reach dogs in fighting rings, dogs flown into the country and animals retired from federal labs."
+    },
+    {
+      "type": "p",
+      "text": "The Senate passed the Farm, Food, and National Security Act of 2026 (H.R. 11270) 88-9 on Dec. 18, a week after the House approved it 376-43, <a href=\"https://abc7news.com/story/senate-passes-5-year-farm-bill-shore-food-agriculture-support-trump-says-hell-sign/20175636/\">The Associated Press reported</a>. Trump has said he plans to sign it but has not given a date. As of Dec. 22, he had not. The bill sets farm, nutrition and conservation policy through fiscal year 2031."
+    },
+    {
+      "type": "h2",
+      "text": "How we got here"
+    },
+    {
+      "type": "p",
+      "text": "The last farm bill expired on Sept. 30, 2023, and instead of writing a new one, Congress extended it one year at a time, three times. The House passed its own version 224-200 on April 30, 2026, but the old law lapsed again that September before the two chambers reached the deal they approved this month."
+    },
+    {
+      "type": "image",
+      "src": "news/farm-bill-2026-three-dogs.jpg",
+      "alt": "Three dogs sit together on the grass in a park: a dark brown dog lying down, a young brown-and-white dog and a tall tan dog with a blue collar.",
+      "caption": "The farm bill’s animal provisions reach imported dogs, research animals and pets in families fleeing abuse.",
+      "credit": "Pexels"
+    },
+    {
+      "type": "h2",
+      "text": "A ban on betting on animal fights"
+    },
+    {
+      "type": "p",
+      "text": "The biggest change for animals targets the money behind animal fighting. Dogfighting and cockfighting are already federal crimes. Section 12008 adds a ban on gambling on an animal fighting venture, whether someone bets in person or through a broadcast, according to the <a href=\"https://www.agriculture.senate.gov/imo/media/doc/new_section_farm_bill.pdf\">Senate Agriculture Committee’s section-by-section summary</a>. That language comes from the FIGHT Act, a separate bipartisan bill introduced in 2025. Only the betting ban made it into the farm bill. The rest of the FIGHT Act, including a ban on shipping adult roosters through the mail and new tools to seize property used in fights, is still its own bill and would have to pass Congress separately."
+    },
+    {
+      "type": "h2",
+      "text": "Health certificates for every imported dog"
+    },
+    {
+      "type": "p",
+      "text": "Dogs coming into the country are also affected. Since 2014, dogs imported to be sold or adopted out have needed a veterinarian’s health certificate and a USDA import permit, under rules that came out of the 2008 farm bill, according to <a href=\"https://www.aphis.usda.gov/live-animal-import/commercial-dog-import\">USDA’s Animal and Plant Health Inspection Service</a>. Section 12005 takes language from the Healthy Dog Importation Act and extends the certificate requirement to every imported dog, with some exceptions. The certificates will be filed electronically, and USDA will keep them in one database, the <a href=\"https://petadvocacy.org/newsroom/pet-advocacy-network-thanks-congress-for-passing-the-healthy-dog-importation-act\">Pet Advocacy Network said</a>. None of that takes effect until the bill is signed and USDA writes the rules. Rescues that bring dogs in from other countries should expect new paperwork once it does."
+    },
+    {
+      "type": "h2",
+      "text": "A path out of federal labs"
+    },
+    {
+      "type": "image",
+      "src": "news/farm-bill-2026-beagle.jpg",
+      "alt": "A tan-and-white beagle with a black collar lies in tall green grass, looking at the camera.",
+      "caption": "Beagles are the breed most often used in U.S. research labs.",
+      "credit": "Pexels"
+    },
+    {
+      "type": "p",
+      "text": "Section 12009 directs USDA to write rules encouraging the adoption or placement of animals used in federal research once they are suitable for retirement. That covers federal government labs, where retired animals can include dogs, cats, primates, guinea pigs, hamsters and rabbits. It does not reach private or university labs that are not federal facilities. Beagles make up most of the dogs in research, and U.S. labs held or used 42,411 dogs in 2024, according to USDA data compiled by the <a href=\"https://navs.org/insight/dogs-in-research/\">National Anti-Vivisection Society</a>."
+    },
+    {
+      "type": "h2",
+      "text": "Help for pets at home"
+    },
+    {
+      "type": "p",
+      "text": "Two provisions deal with pets at home. Section 12010 authorizes up to $7 million a year through fiscal year 2031 for grants to expand pet care in rural and underserved areas, and it orders USDA to study what keeps vet care out of reach for families. Section 12631 raises funding for the Emergency and Transitional Pet Shelter and Housing Assistance Grant Program to $5 million a year from 2027 through 2031. That program helps pay for shelter and housing that takes domestic violence survivors and their pets together. Both amounts are authorizations, which means Congress still has to approve the money in its yearly spending bills."
+    },
+    {
+      "type": "h2",
+      "text": "A checkup on USDA"
+    },
+    {
+      "type": "image",
+      "src": "news/farm-bill-2026-usda-headquarters.jpg",
+      "alt": "A dark sign reading United States Department of Agriculture, Jamie L. Whitten Federal Building, stands in front of the white stone USDA headquarters under a blue sky.",
+      "caption": "USDA headquarters in Washington, the Jamie L. Whitten Federal Building.",
+      "credit": "Wikimedia Commons, public domain"
+    },
+    {
+      "type": "p",
+      "text": "The bill also asks for a closer look at USDA itself. Section 12630 orders the department to send Congress a report on how well it enforces the Animal Welfare Act, the main federal law covering animals at commercial dog breeders, dealers, zoos and research labs. The report doesn’t change any rules, but it puts the agency’s record in front of lawmakers."
+    },
+    {
+      "type": "h2",
+      "text": "What was left out"
+    },
+    {
+      "type": "p",
+      "text": "For farm animals, the most important outcome was a provision that didn’t make it. The so-called Save Our Bacon Act, which would have blocked states from enforcing their own confinement standards, was left out of the final bill, <a href=\"https://www.humaneworld.org/en/news/congress-passes-farm-bill-without-save-our-bacon-act\">Humane World for Animals said</a>. California’s Proposition 12 and Massachusetts’ Question 3, which limit extreme confinement of breeding pigs, egg-laying hens and veal calves, stay in force. The bill adds no new federal protections for farm animals, and Section 12006 asks USDA to report within 180 days on how state livestock laws affect food prices."
+    },
+    {
+      "type": "p",
+      "text": "Animal Wellness Action, an advocacy group, said two other measures were left out: the Greyhound Protection Act, which would have phased out greyhound racing, and the Save Our Forgotten Equines Act, which would have banned slaughtering horses for human consumption and exporting them for slaughter."
+    },
+    {
+      "type": "h2",
+      "text": "What happens next"
+    },
+    {
+      "type": "p",
+      "text": "Once Trump signs the bill, the betting ban becomes part of federal law. Most of the rest depends on USDA, which will publish proposed rules in the Federal Register, take public comments and then issue final rules, as well as on Congress funding the grant programs."
+    },
+    {
+      "type": "p",
+      "text": "We broke the bill down slide by slide on Instagram. If you know someone who rescues, fosters or simply loves animals, send it their way so they hear about these changes before they take effect."
+    },
+    {
+      "type": "embed",
+      "url": "https://www.instagram.com/p/DhQ21zmoJUc/",
+      "caption": "Swipe through our carousel on what the 2026 farm bill means for animals, and share it with a fellow animal lover."
+    },
+    {
+      "type": "note",
+      "text": "We’ll update this story when the farm bill is signed into law."
+    }
+  ]
+}
