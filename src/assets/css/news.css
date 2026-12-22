@@ -269,7 +269,8 @@ a.bp-sec:hover { text-decoration: underline; text-underline-offset: .2em; }
 .bp-top > .bp-top__ph { margin-right: 32px; }
 .bp-top__txt { padding-left: 32px; border-left: 1px solid var(--ink); }
 .bp-top__ph { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--paper-sunken); border-radius: var(--r-photo); }
-.bp-top__ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bp-top__ph { position: relative; }
+.bp-top__ph img:not(.bp-lead__inset) { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bp-top__empty { display: grid; place-items: center; height: 100%; border: 2px dashed #B9C4F0; font: 700 13px/1.4 var(--font-meta); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
 .bp-top__h { margin: 10px 0 0; font: 600 clamp(28px, 2.9vw, 40px)/1.08 var(--font-headline); text-wrap: balance; }
 .bp-top__h a { color: var(--ink); text-decoration: none; }

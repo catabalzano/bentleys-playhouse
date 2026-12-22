@@ -155,7 +155,7 @@ export function frontPage(N, events) {
   const early = N.stories.length < 5;
   const tip = `<p class="bp-top__tip"><span class="bp-tipbox__k">Have a tip?</span>Tell us about an animal in danger or a story we should look into. <a href="${href('submit-a-tip/')}">Submit a tip</a></p>`;
   const topHtml = top ? `<section class="bp-top" aria-label="Top story">
-  <a class="bp-top__ph" href="${href(route(top))}" tabindex="-1" aria-hidden="true">${top.lead && top.lead.src ? `<img src="${W(top.lead.src, 1200)}" alt="" fetchpriority="high" style="object-position:${esc(top.lead.focus || '50% 50%')}">` : '<span class="bp-top__empty"></span>'}</a>
+  <a class="bp-top__ph" href="${href(route(top))}" tabindex="-1" aria-hidden="true">${top.lead && top.lead.src ? `<img src="${W(top.lead.src, 1200)}" alt="" fetchpriority="high" style="object-position:${esc(top.lead.focus || '50% 50%')}">${top.lead.inset ? `<img class="bp-lead__inset" src="${W(top.lead.inset, 600)}" alt="" style="object-position:${esc(top.lead.insetFocus || '50% 50%')}">` : ''}` : '<span class="bp-top__empty"></span>'}</a>
   <div class="bp-top__txt">
     ${secLink(S, top)}${draftChip(top)}
     <h2 class="bp-top__h"><a href="${href(route(top))}">${esc(top.title)}</a></h2>
