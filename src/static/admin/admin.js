@@ -1102,7 +1102,11 @@
         // AP style check: the website fixes times, dates, breeds and common spellings by itself when it publishes.
         // A serial (Oxford) comma needs a person, because "A, B, and C" isn't always a list.
         var texts = []; JSON.stringify(data, function (k2, v2) { if (typeof v2 === 'string' && !/^(upload:|data:|\/assets\/|https?:)/.test(v2)) texts.push(v2); return v2; });
-        var oxford = null; texts.some(function (t) { var m = /([\w'’-]+(?: [\w'’-]+){0,2}, [\w'’-]+(?: [\w'’-]+){0,2}), (and|or) [\w'’-]+/.exec(t); if (m) oxford = m[0]; return !!m; });
+        var oxford = null; var oxRe = /([\w'’-]+(?: [\w'’-]+){0,2}, [\w'’-]+(?: [\w'’-]+){0,2}), (and|or) [\w'’-]+/g;
+        // Skip what isn't a list: a date ("Sept. 30, 2023, and") or an official name in capitals ("Farm, Food, and National Security Act").
+        var notList = function (m) { if (/\b\d{4}$/.test(m[1])) return true; var parts = m[1].split(', '); var first = parts[0].split(' ').pop(), second = parts[1] || '', after = m[0].split(' ').pop(); return [first, second, after].every(function (w) { return /^[A-Z]/.test(w); }); };
+
+        texts.some(function (t) { var m; oxRe.lastIndex = 0; while ((m = oxRe.exec(t))) { if (!notList(m)) { oxford = m[0]; return true; } } return false; });
         if (oxford && form.getAttribute('data-ap-ok') !== oxford) {
           form.setAttribute('data-ap-ok', oxford);
           msg.className = 'msg err'; msg.textContent = 'AP style check: “' + oxford + '” looks like an Oxford comma. If it\'s a list, remove the comma before “and”/“or” (“food, toys and beds”). If it\'s fine as is, click Save again.';
