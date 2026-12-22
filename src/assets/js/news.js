@@ -85,7 +85,7 @@
     var stories = res[0], views = (res[1] && res[1].views) || {}, here = m && m[1];
     var list = stories.filter(function (s) { return s.slug !== here; }).sort(function (a, b) { return (views[b.slug] || 0) - (views[a.slug] || 0); }).slice(0, 5);
     if (!list.length) return;
-    rail.innerHTML = list.map(function (s, i) { return '<li class="bp-rail__item"><span class="bp-rail__n" aria-hidden="true">' + (i + 1) + '</span><div><a class="bp-rail__h" href="' + esc(s.url) + '">' + esc(s.title) + '</a><p class="bp-rail__by">By ' + esc(s.by) + '</p></div>' + (s.ph ? '<a class="bp-rail__ph" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.ph) + '" alt="" width="96" height="96" loading="lazy"></a>' : '<span class="bp-rail__ph"></span>') + '</li>'; }).join('');
+    rail.innerHTML = list.map(function (s, i) { return '<li class="bp-rail__item"><span class="bp-rail__n" aria-hidden="true">' + (i + 1) + '</span><div><a class="bp-rail__h" href="' + esc(s.url) + '">' + esc(s.title) + '</a></div>' + (s.ph ? '<a class="bp-rail__ph" href="' + esc(s.url) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(s.ph) + '" alt="" width="96" height="96" loading="lazy"></a>' : '<span class="bp-rail__ph"></span>') + '</li>'; }).join('');
   }).catch(function () { /* keep the newest-first list from the build */ });
 })();
 /* The Playhouse Post nameplate: today's date in Miami time, AP style (the page itself may be a few days old) */

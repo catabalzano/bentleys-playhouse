@@ -110,7 +110,7 @@ function card(N, s, kind = 'mid', { dek = false } = {}) {
 // "What's pawpping?" (most read; the build lists the newest, news.js re-sorts by views). Only with 5+ stories.
 function popular(N, except) {
   const list = N.stories.filter((s) => s.slug !== except).slice(0, 5);
-  return `<h2 class="bp-rail__k" id="bp-rail-h">What’s pawpping?</h2><ol class="bp-rail__list" data-bp-popular>${list.map((s, i) => `<li class="bp-rail__item"><span class="bp-rail__n" aria-hidden="true">${i + 1}</span><div><a class="bp-rail__h" href="${href(route(s))}">${esc(s.title)}</a><p class="bp-rail__by">By ${byName(N, s)}</p></div>${s.lead && s.lead.src ? `<a class="bp-rail__ph" href="${href(route(s))}" tabindex="-1" aria-hidden="true"><img src="${SQ(s.lead.src, 200, s.lead.focus)}" alt="" width="96" height="96" loading="lazy"></a>` : '<span class="bp-rail__ph"></span>'}</li>`).join('')}</ol>`;
+  return `<h2 class="bp-rail__k" id="bp-rail-h">What’s pawpping?</h2><ol class="bp-rail__list" data-bp-popular>${list.map((s, i) => `<li class="bp-rail__item"><span class="bp-rail__n" aria-hidden="true">${i + 1}</span><div><a class="bp-rail__h" href="${href(route(s))}">${esc(s.title)}</a></div>${s.lead && s.lead.src ? `<a class="bp-rail__ph" href="${href(route(s))}" tabindex="-1" aria-hidden="true"><img src="${SQ(s.lead.src, 200, s.lead.focus)}" alt="" width="96" height="96" loading="lazy"></a>` : '<span class="bp-rail__ph"></span>'}</li>`).join('')}</ol>`;
 }
 
 // "Coming Up": the next 3 Community Calendar events that start today or later

@@ -589,3 +589,7 @@ body.is-news .footer__wave { --cream: #FFFFFF; }
 .bp-home__arrow { font-size: 15px; letter-spacing: 0; transition: transform .15s ease; }
 .bp-home:hover .bp-home__arrow { transform: translateX(-3px); }
 .bp-head__top .bp-home__sep { width: 1px; height: 18px; background: var(--rule); margin: 0 4px; }
+
+/* "What's pawpping?": just the number, headline and photo, with tighter lines (Cata, Dec. 22, 2026) */
+.bp-rail__h { display: block; line-height: 1.2; }
+.bp-rail__by { display: none; }
